@@ -24,6 +24,8 @@ Run workflow**. Cada PR añade sus cambios en "Sin publicar".
 
 ## [Sin publicar]
 
+## 0.12.0 — 2026-12-17
+
 - **Icono y pantalla de carga nuevos:** el logo de la ruta «MR» como icono de la app
   (iPhone, iPad y Android) y en la pantalla de carga, con el fondo marino de la nueva
   imagen. Necesita instalar la versión de TestFlight.
