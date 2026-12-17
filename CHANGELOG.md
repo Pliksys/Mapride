@@ -24,6 +24,10 @@ Run workflow**. Cada PR añade sus cambios en "Sin publicar".
 
 ## [Sin publicar]
 
+- **Icono y pantalla de carga nuevos:** el logo de la ruta «MR» como icono de la app
+  (iPhone, iPad y Android) y en la pantalla de carga, con el fondo marino de la nueva
+  imagen. Necesita instalar la versión de TestFlight.
+
 ## 0.10.0 — 2026-12-10
 
 - **Vueltas automáticas** (Ajustes → Sesión → *Vuelta automática*: 1, 2, 5 o 10 km),

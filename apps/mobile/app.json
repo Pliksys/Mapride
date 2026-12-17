@@ -10,7 +10,7 @@
     "orientation": "landscape",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#0f1115",
+    "backgroundColor": "#0b1424",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.pliksys.mapride",
@@ -29,7 +29,7 @@
     "android": {
       "package": "com.pliksys.mapride",
       "adaptiveIcon": {
-        "backgroundColor": "#120f24",
+        "backgroundColor": "#0b1424",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -71,7 +71,7 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 180,
           "resizeMode": "contain",
-          "backgroundColor": "#120f24"
+          "backgroundColor": "#0b1424"
         }
       ],
       "expo-secure-store",
