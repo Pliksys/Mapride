@@ -198,6 +198,11 @@ export async function trainiqWorkouts(): Promise<{ ftp: number | null; workouts:
   return api('/api/mapride/workouts');
 }
 
+/** Un entreno concreto de Trainiq (enlace «Abrir en MapRide»), de cualquier fecha. */
+export async function trainiqWorkout(id: string): Promise<TrainiqWorkout & { ftp: number | null }> {
+  return api(`/api/mapride/workouts/${encodeURIComponent(id)}`);
+}
+
 /** Retira el permiso en Trainiq (si se puede) y borra los tokens del dispositivo. */
 export async function disconnectTrainiq(): Promise<void> {
   const id = await SecureStore.getItemAsync(CLIENT_KEY);

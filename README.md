@@ -28,6 +28,9 @@ con Garmin. Uso personal, no comercial. Android e iOS, en horizontal (tablet y m
 - Sus entrenos de bici estructurados de ayer (si no se hicieron) a 14 días vista salen en
   **Entrena → Trainiq** (`GET /api/mapride/workouts` de Trainiq, ya en el formato de
   MapRide y en % de FTP). Al abrir uno se guarda en la biblioteca con la última versión.
+- **Abrir en MapRide** desde Trainiq (botón del entreno o QR): el enlace
+  `mapride://trainiq-workout/<id>` espera a la sesión de MapRide, conecta Trainiq si hace
+  falta, pide `GET /api/mapride/workouts/:id` y abre el entreno.
 - La actividad sube a Garmin y Trainiq la vincula sola con el entreno planificado.
 
 ### Fase 3 — parte 6: planes, forma y récords
