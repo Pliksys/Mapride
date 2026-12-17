@@ -24,6 +24,8 @@ Run workflow**. Cada PR añade sus cambios en "Sin publicar".
 
 ## [Sin publicar]
 
+## 0.11.0 — 2026-12-17
+
 - **Nueva imagen, la misma que TrainIQ:** fondo marino, cian como color de acción y
   aguamarina y verde para el progreso; botones principales con el degradado de la
   marca. El logo nuevo (la ruta que dibuja «MR») en la pantalla de carga y el menú.
