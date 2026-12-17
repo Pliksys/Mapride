@@ -1,4 +1,4 @@
-# MapRide (repo RodaMap)
+# MapRide
 
 App móvil de entrenamiento indoor para rodillo inteligente: el ciclista avanza sobre
 una ruta real en un mapa satélite, con potencia, velocidad virtual (modelo físico),

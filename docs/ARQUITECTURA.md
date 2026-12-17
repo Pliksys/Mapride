@@ -315,7 +315,7 @@ Ficheros (GPX originales, rutas procesadas, .fit) en el directorio de documentos
 ## 8. Estructura de carpetas
 
 ```
-RodaMap/
+Mapride/
 ├── apps/
 │   └── mobile/                     # App Expo (React Native + TS)
 │       ├── app/                    # expo-router: pantallas
