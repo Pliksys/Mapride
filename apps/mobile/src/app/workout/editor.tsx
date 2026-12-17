@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
   error: { color: colors.danger },
   segment: { flexDirection: 'row', backgroundColor: colors.surfaceAlt, borderRadius: 8, padding: 2 },
   segItem: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 6 },
-  segActive: { backgroundColor: colors.accent },
+  segActive: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
   segText: { color: colors.text, fontWeight: '700' },
   block: { backgroundColor: colors.surface, borderRadius: 12, padding: 10, gap: 8, borderWidth: 1, borderColor: colors.border },
   blockHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

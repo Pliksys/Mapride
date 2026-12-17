@@ -189,7 +189,7 @@ export const MapLibreRideMap = forwardRef<RideMapHandle, RideMapProps>(function 
           id="route-casing"
           type="line"
           layout={{ 'line-join': 'round', 'line-cap': 'round' }}
-          paint={{ 'line-color': '#1a1530', 'line-width': width(7, 13, 30), 'line-opacity': 0.55 }}
+          paint={{ 'line-color': '#0a1322', 'line-width': width(7, 13, 30), 'line-opacity': 0.55 }}
         />
         {!colored && (
           <Layer id="route-line" type="line" layout={{ 'line-join': 'round', 'line-cap': 'round' }} paint={{ 'line-color': colors.route, 'line-width': width(4, 8, 19) }} />
@@ -223,7 +223,7 @@ export const MapLibreRideMap = forwardRef<RideMapHandle, RideMapProps>(function 
         <Layer
           id="km-dot"
           type="circle"
-          paint={{ 'circle-radius': 9, 'circle-color': '#ffffff', 'circle-stroke-color': '#1a1530', 'circle-stroke-width': 2, 'circle-pitch-alignment': 'map' }}
+          paint={{ 'circle-radius': 9, 'circle-color': '#ffffff', 'circle-stroke-color': '#0a1322', 'circle-stroke-width': 2, 'circle-pitch-alignment': 'map' }}
         />
         <Layer
           id="km-label"
@@ -237,7 +237,7 @@ export const MapLibreRideMap = forwardRef<RideMapHandle, RideMapProps>(function 
             'text-pitch-alignment': 'map',
             'text-rotation-alignment': 'map',
           }}
-          paint={{ 'text-color': '#1a1530' }}
+          paint={{ 'text-color': '#0a1322' }}
         />
       </GeoJSONSource>
       <GeoJSONSource id="ghost" data={ghost}>

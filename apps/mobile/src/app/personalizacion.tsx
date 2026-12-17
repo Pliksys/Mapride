@@ -2,14 +2,14 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Avatar } from '../components/Avatar';
 import { Button } from '../components/Button';
-import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from '../state/settings';
+import { DEFAULT_AVATAR, DEFAULT_JERSEY, useSettings, type AvatarConfig } from '../state/settings';
 import { colors } from '../theme';
 
 const SKINS = ['#f8d5b8', '#f1c27d', '#e0ac69', '#c68642', '#a0643c', '#8d5524', '#5c3a21'];
-const KIT = ['#ff7a1a', '#ffd23f', '#ef4444', '#3b82f6', '#22c55e', '#8b5cf6', '#ec4899', '#14b8a6', '#f4f2ff', '#1f2937'];
-const LENSES = ['#8b5cf6', '#ff7a1a', '#3b82f6', '#22c55e', '#ef4444', '#1a1530', '#ffd23f'];
+const KIT = ['#04c8f8', '#18e88f', '#0ff2eb', '#ff7a1a', '#ffd23f', '#ef4444', '#3b82f6', '#22c55e', '#8b5cf6', '#ec4899', '#14b8a6', '#f4f2ff', '#1f2937'];
+const LENSES = ['#0ff2eb', '#8b5cf6', '#ff7a1a', '#3b82f6', '#22c55e', '#ef4444', '#0a1322', '#ffd23f'];
 const HAIR = ['#1a1209', '#3b2a20', '#7a4a24', '#c98b4a', '#e6c27a', '#9ca3af', '#b3261e'];
-const BACKGROUNDS = ['#4c1d95', '#1e3a8a', '#065f46', '#9a3412', '#831843', '#134e4a', '#1e293b'];
+const BACKGROUNDS = ['#123257', '#4c1d95', '#1e3a8a', '#065f46', '#9a3412', '#831843', '#134e4a', '#1e293b'];
 
 /** Personalizar el avatar, el nombre y el maillot (también el del ciclista del mapa). */
 export default function PersonalizationScreen() {
@@ -32,7 +32,7 @@ export default function PersonalizationScreen() {
           returnKeyType="done"
         />
         <Text style={styles.dim}>El maillot es también el del ciclista en el mapa.</Text>
-        <Button title="Restablecer avatar" variant="ghost" onPress={() => update({ avatar: DEFAULT_AVATAR, jerseyColor: '#ff7a1a' })} />
+        <Button title="Restablecer avatar" variant="ghost" onPress={() => update({ avatar: DEFAULT_AVATAR, jerseyColor: DEFAULT_JERSEY })} />
       </View>
 
       <View style={styles.options}>

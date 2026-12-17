@@ -58,7 +58,7 @@ function Stat({ label, value, accent }: { label: string; value: string; accent?:
 }
 
 const styles = StyleSheet.create({
-  backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(8,6,20,0.55)', alignItems: 'center', justifyContent: 'center' },
+  backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(6, 12, 24, 0.55)', alignItems: 'center', justifyContent: 'center' },
   card: { backgroundColor: colors.surface, borderRadius: 18, padding: 18, gap: 10, width: '62%', maxWidth: 720, borderWidth: 1, borderColor: colors.border },
   title: { color: colors.text, fontSize: 22, fontWeight: '900', fontStyle: 'italic' },
   hint: { color: colors.cta, fontWeight: '700' },

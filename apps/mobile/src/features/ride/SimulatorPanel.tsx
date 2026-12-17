@@ -85,7 +85,7 @@ function Step({ label, onPress, small }: { label: string; onPress(): void; small
 }
 
 const styles = StyleSheet.create({
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(14, 11, 30, 0.62)', borderRadius: 11, paddingHorizontal: 8, paddingVertical: 4 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(11, 20, 36, 0.62)', borderRadius: 11, paddingHorizontal: 8, paddingVertical: 4 },
   chipName: { color: colors.textDim, fontSize: 8, fontWeight: '800', letterSpacing: 0.6 },
   chipValue: { color: colors.power, fontSize: 15, fontWeight: '900', fontVariant: ['tabular-nums'] },
   chipUnit: { color: colors.textDim, fontSize: 9, fontWeight: '700' },

@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  chipActive: { backgroundColor: colors.accent, borderColor: colors.accent },
+  chipActive: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
   chipSubtle: { backgroundColor: 'transparent' },
   chipSubtleActive: { borderColor: colors.text },
   chipText: { color: colors.textDim, fontWeight: '600' },

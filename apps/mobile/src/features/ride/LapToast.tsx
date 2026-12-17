@@ -58,9 +58,9 @@ export const LapToast = memo(function LapToast({ split, compact }: { split: Spli
           <Svg width={w} height={h} style={StyleSheet.absoluteFill}>
             <Defs>
               <RadialGradient id="lapHalo" cx="50%" cy="50%" rx="50%" ry="50%">
-                <Stop offset="0" stopColor="#0c0a1e" stopOpacity={0.72} />
-                <Stop offset="0.55" stopColor="#0c0a1e" stopOpacity={0.45} />
-                <Stop offset="1" stopColor="#0c0a1e" stopOpacity={0} />
+                <Stop offset="0" stopColor="#0b1424" stopOpacity={0.72} />
+                <Stop offset="0.55" stopColor="#0b1424" stopOpacity={0.45} />
+                <Stop offset="1" stopColor="#0b1424" stopOpacity={0} />
               </RadialGradient>
             </Defs>
             <Ellipse cx={w / 2} cy={h / 2} rx={w / 2} ry={h / 2} fill="url(#lapHalo)" />

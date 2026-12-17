@@ -102,14 +102,19 @@ export interface AvatarConfig {
   background: string;
 }
 
+/** Maillot por defecto: el cian de la marca. */
+export const DEFAULT_JERSEY = '#04c8f8';
+/** Valores por defecto de antes de la paleta nueva (se pasan a los nuevos). */
+const OLD_DEFAULTS = { jersey: '#ff7a1a', helmet: '#f4f2ff', lens: '#8b5cf6', background: '#4c1d95' };
+
 export const DEFAULT_AVATAR: AvatarConfig = {
   skin: '#e0ac69',
-  helmet: '#f4f2ff',
+  helmet: '#04c8f8',
   glasses: 'sport',
-  lens: '#8b5cf6',
+  lens: '#0ff2eb',
   beard: 'none',
   hair: '#3b2a20',
-  background: '#4c1d95',
+  background: '#123257',
 };
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -137,7 +142,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   autoStart: true,
   autoPauseSeconds: 10,
   autoLapKm: 0,
-  jerseyColor: '#ff7a1a',
+  jerseyColor: DEFAULT_JERSEY,
   hrZoneMethod: 'max',
   mapHillshade: true,
   mapGradeColors: true,
@@ -170,7 +175,13 @@ export const useSettings = create<SettingsState>((set, get) => ({
   loaded: false,
   async load(db) {
     const stored = await getSetting<Partial<AppSettings>>(db, KEY);
-    set({ settings: { ...DEFAULT_SETTINGS, ...stored, avatar: { ...DEFAULT_AVATAR, ...stored?.avatar } }, loaded: true });
+    const avatar = { ...DEFAULT_AVATAR, ...stored?.avatar };
+    // Quien nunca cambió los colores por defecto pasa a los de la paleta nueva.
+    if (avatar.helmet === OLD_DEFAULTS.helmet) avatar.helmet = DEFAULT_AVATAR.helmet;
+    if (avatar.lens === OLD_DEFAULTS.lens) avatar.lens = DEFAULT_AVATAR.lens;
+    if (avatar.background === OLD_DEFAULTS.background) avatar.background = DEFAULT_AVATAR.background;
+    const jerseyColor = !stored?.jerseyColor || stored.jerseyColor === OLD_DEFAULTS.jersey ? DEFAULT_JERSEY : stored.jerseyColor;
+    set({ settings: { ...DEFAULT_SETTINGS, ...stored, jerseyColor, avatar }, loaded: true });
   },
   async update(db, patch) {
     const settings = { ...get().settings, ...patch };

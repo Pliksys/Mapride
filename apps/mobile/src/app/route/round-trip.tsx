@@ -349,11 +349,11 @@ const styles = StyleSheet.create({
   label: { color: colors.textDim, fontSize: 11, fontWeight: '700', textTransform: 'uppercase', marginTop: 4 },
   segment: { flexDirection: 'row', backgroundColor: colors.surfaceAlt, borderRadius: 10, padding: 3 },
   seg: { flex: 1, paddingVertical: 7, borderRadius: 8, alignItems: 'center' },
-  segActive: { backgroundColor: colors.accent },
+  segActive: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
   segText: { color: colors.text, fontWeight: '700' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
   chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 16, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  chipActive: { backgroundColor: colors.accent, borderColor: colors.accent },
+  chipActive: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
   chipText: { color: colors.textDim, fontWeight: '700' },
   input: {
     minWidth: 84,
