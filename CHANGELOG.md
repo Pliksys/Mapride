@@ -24,6 +24,13 @@ Run workflow**. Cada PR añade sus cambios en "Sin publicar".
 
 ## [Sin publicar]
 
+## 0.12.1 — 2026-12-17
+
+- **Abrir un entreno desde Trainiq:** el botón «Abrir en MapRide» de Trainiq (o su QR en el
+  ordenador) abre MapRide con ese entreno (`mapride://trainiq-workout/<id>`). Si Trainiq
+  no está conectado, pide el permiso y después lo abre; se guarda en la biblioteca como
+  desde Entrena → Trainiq.
+
 ## 0.12.0 — 2026-12-17
 
 - **Icono y pantalla de carga nuevos:** el logo de la ruta «MR» como icono de la app
