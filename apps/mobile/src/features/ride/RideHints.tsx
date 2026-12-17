@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     gap: 3,
     minWidth: 200,
   },
-  cardCompact: { paddingHorizontal: 8, paddingVertical: 4, borderLeftWidth: 3, borderRadius: 9, minWidth: 0, backgroundColor: 'rgba(14, 11, 30, 0.62)' },
+  cardCompact: { paddingHorizontal: 8, paddingVertical: 4, borderLeftWidth: 3, borderRadius: 9, minWidth: 0, backgroundColor: 'rgba(11, 20, 36, 0.62)' },
   ghost: { borderLeftColor: colors.violet },
   title: { color: colors.text, fontWeight: '800', fontSize: 14 },
   sub: { color: colors.textDim, fontWeight: '600', fontSize: 12 },

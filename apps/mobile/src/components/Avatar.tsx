@@ -45,15 +45,15 @@ export function Avatar({ config, jersey, size = 56 }: { config: AvatarConfig; je
         )}
         {c.glasses === 'round' && (
           <>
-            <Circle cx={42.5} cy={47} r={5.5} fill={c.lens} fillOpacity={0.55} stroke="#1a1530" strokeWidth={1.8} />
-            <Circle cx={57.5} cy={47} r={5.5} fill={c.lens} fillOpacity={0.55} stroke="#1a1530" strokeWidth={1.8} />
-            <Path d="M48 46.5 H52" stroke="#1a1530" strokeWidth={1.8} />
+            <Circle cx={42.5} cy={47} r={5.5} fill={c.lens} fillOpacity={0.55} stroke="#0a1322" strokeWidth={1.8} />
+            <Circle cx={57.5} cy={47} r={5.5} fill={c.lens} fillOpacity={0.55} stroke="#0a1322" strokeWidth={1.8} />
+            <Path d="M48 46.5 H52" stroke="#0a1322" strokeWidth={1.8} />
           </>
         )}
         {c.glasses === 'none' && (
           <>
-            <Circle cx={43} cy={47} r={1.8} fill="#1a1530" />
-            <Circle cx={57} cy={47} r={1.8} fill="#1a1530" />
+            <Circle cx={43} cy={47} r={1.8} fill="#0a1322" />
+            <Circle cx={57} cy={47} r={1.8} fill="#0a1322" />
           </>
         )}
         {/* Casco */}
@@ -61,7 +61,7 @@ export function Avatar({ config, jersey, size = 56 }: { config: AvatarConfig; je
         <Path d="M29 42 C37 35 64 35 71.5 41" stroke={shade(c.helmet, 0.7)} strokeWidth={2.5} fill="none" />
         <Path d="M42 18 C40 24 39.5 30 40 36 M51 16 V35.5 M60 18 C62 24 62.5 30 62 36" stroke={shade(c.helmet, 0.6)} strokeWidth={2.2} strokeLinecap="round" fill="none" />
         {/* Correa */}
-        <Path d="M31.5 44 C33 54 38 62 44 66 M68.5 44 C67 54 62 62 56 66" stroke="#1a1530" strokeOpacity={0.6} strokeWidth={1.5} fill="none" />
+        <Path d="M31.5 44 C33 54 38 62 44 66 M68.5 44 C67 54 62 62 56 66" stroke="#0a1322" strokeOpacity={0.6} strokeWidth={1.5} fill="none" />
       </G>
     </Svg>
   );

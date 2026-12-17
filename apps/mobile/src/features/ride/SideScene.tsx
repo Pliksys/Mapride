@@ -44,7 +44,7 @@ const mix = (a: string, b: string, t: number) => {
   return `rgb(${A.map((v, i) => Math.round(v + (B[i]! - v) * t)).join(',')})`;
 };
 // Cielo al empezar (atardecer) y al terminar (noche).
-const SKY_START = ['#2a1a5e', '#8b4a9c', '#ff9a5a'];
+const SKY_START = ['#123257', '#8b4a9c', '#ff9a5a'];
 const SKY_END = ['#0b0a1f', '#241a4a', '#4a2a5e'];
 
 /** Silueta de montañas periódica (encaja al repetirse en `w`). */

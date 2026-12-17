@@ -1,37 +1,47 @@
 /**
- * Paleta MapRide "noche violeta": fondos índigo profundos, tarjetas con
- * degradados de color y naranja como color de marca y acción.
+ * Paleta de MapRide, la misma que TrainIQ: fondo marino, cian como color de
+ * acción, aguamarina y verde para el progreso.
  */
 export const colors = {
-  bg: '#120f24',
-  surface: '#1d1938',
-  surfaceAlt: '#29234f',
-  overlay: 'rgba(14, 11, 30, 0.78)',
-  border: '#372f69',
-  text: '#f4f2ff',
-  textDim: '#a39fc4',
-  accent: '#ff7a1a',
-  accentDim: '#9a4a12',
-  violet: '#8b5cf6',
-  cta: '#ffd23f',
-  danger: '#ef4444',
+  bg: '#0b1424',
+  surface: '#121e33',
+  surfaceAlt: '#1b2a44',
+  overlay: 'rgba(11, 20, 36, 0.82)',
+  border: '#22314d',
+  text: '#e6edf7',
+  textDim: '#8a9ab5',
+  /** Relleno de acento (botones, elegido) y texto de acento. */
+  accent: '#04c8f8',
+  /** Texto sobre `accent` o sobre el degradado de marca. */
+  onAccent: '#0b1424',
+  accentDim: '#0a74a8',
+  /** Fondo suave de acento para lo elegido (segmentos, chips): el texto sigue en blanco. */
+  accentSoft: 'rgba(4, 200, 248, 0.24)',
+  /** Aguamarina: segundo color de marca (fantasma, detalles). */
+  violet: '#0ff2eb',
+  /** Verde de marca: progreso, «hoy», avisos positivos. */
+  cta: '#18e88f',
+  danger: '#f87171',
   ok: '#34d399',
   power: '#ffb224',
   hr: '#ff5d73',
-  route: '#ffd23f',
+  route: '#04c8f8',
 } as const;
+
+/** Degradado de marca (cian → aguamarina → verde), como en TrainIQ. */
+export const brandGradient = ['#04c8f8', '#0ff2eb', '#18e88f'] as const;
 
 /** Degradados para tarjetas y mosaicos (de arriba-izquierda a abajo-derecha). */
 export const gradients = {
-  hero: ['#4c1d95', '#2a1a5e', '#1d1938'],
-  week: ['#1e3a8a', '#1d2a5e'],
-  orange: ['#f97316', '#9a3412'],
-  violet: ['#8b5cf6', '#4c1d95'],
-  blue: ['#3b82f6', '#1e3a8a'],
-  green: ['#10b981', '#065f46'],
-  pink: ['#ec4899', '#831843'],
-  teal: ['#14b8a6', '#134e4a'],
-  slate: ['#475569', '#1e293b'],
+  hero: ['#123257', '#0f2240', '#121e33'],
+  week: ['#0f3a4a', '#122a3f'],
+  orange: ['#c2410c', '#4a1d0e'],
+  violet: ['#0a74a8', '#123257'],
+  blue: ['#1d5fa8', '#13294a'],
+  green: ['#0d6b52', '#0f2f33'],
+  pink: ['#be185d', '#4a1030'],
+  teal: ['#0e7c86', '#0f2f3a'],
+  slate: ['#3b4a63', '#162238'],
 } as const satisfies Record<string, readonly [string, string, ...string[]]>;
 
 export type GradientName = keyof typeof gradients;

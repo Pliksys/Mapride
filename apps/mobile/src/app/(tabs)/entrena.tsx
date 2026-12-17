@@ -295,7 +295,7 @@ const styles = StyleSheet.create({
   chipsBar: { flexGrow: 0, flexShrink: 0, minHeight: 40, marginTop: 10, marginBottom: 4 },
   chips: { gap: 8, paddingHorizontal: 16, alignItems: 'center' },
   chip: { justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  chipActive: { backgroundColor: colors.accent, borderColor: colors.accent },
+  chipActive: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
   chipSubtle: { backgroundColor: 'transparent' },
   chipSubtleActive: { borderColor: colors.text },
   chipText: { color: colors.textDim, fontWeight: '600' },

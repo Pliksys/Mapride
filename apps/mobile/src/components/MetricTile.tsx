@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
   valueLargeCompact: { fontSize: 24 },
   labelCompact: { fontSize: 8, letterSpacing: 0.5 },
   badge: {
-    color: '#0d0b1c',
+    color: '#08101d',
     fontSize: 10,
     fontWeight: '900',
     paddingHorizontal: 6,

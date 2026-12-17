@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
   },
   done: { color: colors.ok, fontSize: 18, fontWeight: '900' },
   cur: {
-    backgroundColor: 'rgba(14,11,30,0.55)',
+    backgroundColor: 'rgba(11, 20, 36, 0.55)',
     borderRadius: 8,
     borderLeftWidth: 4,
     paddingHorizontal: 8,
@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
     borderLeftWidth: 4,
     borderTopRightRadius: 6,
     borderBottomRightRadius: 6,
-    backgroundColor: 'rgba(14,11,30,0.3)',
+    backgroundColor: 'rgba(11, 20, 36, 0.3)',
   },
   nextDur: {
     color: 'rgba(244,242,255,0.65)',
@@ -372,7 +372,7 @@ const styles = StyleSheet.create({
     height: 34,
     paddingHorizontal: 8,
     borderRadius: 17,
-    backgroundColor: 'rgba(14,11,30,0.55)',
+    backgroundColor: 'rgba(11, 20, 36, 0.55)',
   },
   pillNum: {
     color: colors.text,

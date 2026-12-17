@@ -24,6 +24,15 @@ Run workflow**. Cada PR añade sus cambios en "Sin publicar".
 
 ## [Sin publicar]
 
+- **Nueva imagen, la misma que TrainIQ:** fondo marino, cian como color de acción y
+  aguamarina y verde para el progreso; botones principales con el degradado de la
+  marca. El logo nuevo (la ruta que dibuja «MR») en la pantalla de carga y el menú.
+  Se mantienen los colores con significado: pendiente de la ruta, zonas, potencia y
+  pulso.
+- **Ciclista nuevo en el mapa:** ilustración vista desde atrás con la bici y el sillín
+  del diseñador; pedalea al ritmo de la cadencia y el cuerpo se balancea un poco. El
+  maillot, el casco y la piel salen de Personalización (por defecto, cian de la marca).
+
 ## 0.10.0 — 2026-12-10
 
 - **Vueltas automáticas** (Ajustes → Sesión → *Vuelta automática*: 1, 2, 5 o 10 km),

@@ -44,7 +44,7 @@ export function Medal({ icon, tier, trophy, locked, size = 64 }: { icon: AwardIc
         <Circle cx={50} cy={50} r={38} fill="none" stroke="#ffffff" strokeOpacity={locked ? 0.08 : 0.35} strokeWidth={3} />
       </Svg>
       <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
-        <Icon name={locked ? 'lock' : ICON[icon]} size={size * 0.42} color={locked ? '#6f68a0' : '#1a1530'} />
+        <Icon name={locked ? 'lock' : ICON[icon]} size={size * 0.42} color={locked ? '#6f68a0' : '#0a1322'} />
       </View>
     </View>
   );

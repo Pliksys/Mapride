@@ -71,7 +71,7 @@ export function TabRail({ state, descriptors, emitter, navigateToTab }: BottomTa
 const styles = StyleSheet.create({
   rail: {
     width: 84,
-    backgroundColor: '#0d0b1c',
+    backgroundColor: '#08101d',
     borderRightWidth: 1,
     borderRightColor: colors.border,
     alignItems: 'center',
@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: '#0d0b1c',
+    borderColor: '#08101d',
   },
   badgeText: { color: '#fff', fontSize: 10, fontWeight: '900' },
   items: { gap: 18, alignItems: 'center' },

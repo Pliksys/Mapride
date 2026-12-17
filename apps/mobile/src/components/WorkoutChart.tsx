@@ -213,7 +213,7 @@ export const WorkoutChart = memo(function WorkoutChart({
               key={`s${i}`}
               points={r.points}
               fill="none"
-              stroke="#0d0b1c"
+              stroke="#08101d"
               strokeOpacity={0.5}
               strokeWidth={4}
               strokeLinejoin="round"
@@ -254,7 +254,7 @@ export const WorkoutChart = memo(function WorkoutChart({
                   cy={y(lastActual)}
                   r={4}
                   fill="#ffffff"
-                  stroke="#0d0b1c"
+                  stroke="#08101d"
                   strokeWidth={1.5}
                 />
               )}
