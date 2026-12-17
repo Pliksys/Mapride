@@ -192,11 +192,11 @@ const styles = StyleSheet.create({
     borderRadius: 9,
     backgroundColor: '#ffffff',
     borderWidth: 2,
-    borderColor: '#1a1530',
+    borderColor: '#0a1322',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  kmText: { color: '#1a1530', fontSize: 9, fontWeight: '800' },
+  kmText: { color: '#0a1322', fontSize: 9, fontWeight: '800' },
   ghost: {
     width: 16,
     height: 16,

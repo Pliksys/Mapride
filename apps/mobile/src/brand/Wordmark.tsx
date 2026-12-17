@@ -1,7 +1,7 @@
 import { StyleSheet, Text } from 'react-native';
 import { colors } from '../theme';
 
-/** Letras "MapRide": "Map" en blanco y "Ride" en naranja, en cursiva gruesa. */
+/** Letras "MapRide": "Map" en cian y "Ride" en verde, en cursiva gruesa (como el logo). */
 export function Wordmark({ size = 32 }: { size?: number }) {
   return (
     <Text style={[styles.text, { fontSize: size, letterSpacing: -size * 0.03 }]} accessibilityRole="header">
@@ -11,6 +11,6 @@ export function Wordmark({ size = 32 }: { size?: number }) {
 }
 
 const styles = StyleSheet.create({
-  text: { color: colors.text, fontWeight: '900', fontStyle: 'italic' },
-  ride: { color: colors.accent },
+  text: { color: colors.accent, fontWeight: '900', fontStyle: 'italic' },
+  ride: { color: colors.cta },
 });

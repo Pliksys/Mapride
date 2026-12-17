@@ -416,6 +416,9 @@ export function RideView({ route, useSimulator, workout = null, mapless = false,
               y={markerY}
               cadenceRpm={s.status === 'riding' ? s.cadenceRpm : 0}
               color={settings.jerseyColor}
+              helmet={settings.avatar.helmet}
+              skin={settings.avatar.skin}
+              height={compact ? 84 : 112}
             />
           )}
         </>
@@ -425,7 +428,7 @@ export function RideView({ route, useSimulator, workout = null, mapless = false,
       {wk ? (
         <LinearGradient
           pointerEvents="none"
-          colors={['rgba(10,8,22,0.62)', 'rgba(10,8,22,0)']}
+          colors={['rgba(11, 20, 36, 0.62)', 'rgba(11, 20, 36, 0)']}
           style={[styles.shadeTop, { height: edge.top + 110 }]}
         />
       ) : null}
@@ -547,7 +550,7 @@ export function RideView({ route, useSimulator, workout = null, mapless = false,
       {(compact || wk) && (
         <LinearGradient
           pointerEvents="none"
-          colors={['rgba(10,8,24,0)', 'rgba(10,8,24,0.55)', 'rgba(10,8,24,0.9)']}
+          colors={['rgba(11, 20, 36, 0)', 'rgba(11, 20, 36, 0.55)', 'rgba(11, 20, 36, 0.9)']}
           locations={[0, 0.45, 1]}
           style={[styles.shade, { height: panelsH + edge.bottom + 36 }]}
         />
@@ -705,7 +708,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.surfaceAlt,
   },
-  segActive: { backgroundColor: colors.accent },
+  segActive: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
   segText: { color: colors.text, fontWeight: '700', fontSize: 12 },
   autoHint: { color: colors.cta, fontWeight: '700', fontSize: 12, textAlign: 'center' },
   abs: { position: 'absolute' },
@@ -740,7 +743,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: 'rgba(14, 11, 30, 0.82)',
+    backgroundColor: 'rgba(11, 20, 36, 0.82)',
     borderRadius: 16,
     padding: 12,
   },

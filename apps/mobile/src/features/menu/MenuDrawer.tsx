@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
     top: 0,
     bottom: 0,
     width: WIDTH,
-    backgroundColor: '#2a1a5e',
+    backgroundColor: '#123257',
     borderRightWidth: 1,
     borderRightColor: colors.border,
   },

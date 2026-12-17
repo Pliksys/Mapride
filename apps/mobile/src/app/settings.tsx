@@ -394,6 +394,6 @@ const styles = StyleSheet.create({
   swatch: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: 'transparent' },
   swatchActive: { borderColor: '#fff' },
   segmentItem: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 6 },
-  segmentActive: { backgroundColor: colors.accent },
+  segmentActive: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
   segmentText: { color: colors.text, fontWeight: '600' },
 });
