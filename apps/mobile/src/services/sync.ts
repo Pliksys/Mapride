@@ -72,6 +72,8 @@ async function prepareForUser(db: SQLiteDatabase, userId: number): Promise<void>
   const meta = await db.getFirstAsync<{ user_id: number | null }>('SELECT user_id FROM sync_meta WHERE id = 1');
   if (meta?.user_id === userId) return;
   await db.withTransactionAsync(async () => {
+    // Lo pendiente de subir al Garmin de otra cuenta no va a la nueva.
+    await db.runAsync('DELETE FROM garmin_queue');
     // Lo hecho antes de la primera sincronización cuenta como antiguo.
     await db.runAsync('UPDATE sync_outbox SET changed_at = 1');
     for (const [kind, t] of Object.entries(TABLES)) {

@@ -2,8 +2,8 @@
 
 App móvil de entrenamiento indoor para rodillo inteligente: el ciclista avanza sobre
 una ruta real en un mapa satélite, con potencia, velocidad virtual (modelo físico),
-pulso, perfil de altimetría y —más adelante— entrenos estructurados y sincronización
-con Garmin. Uso personal, no comercial. Android e iOS, en horizontal (tablet y móvil).
+pulso, perfil de altimetría, entrenos estructurados y sincronización con Garmin.
+Uso personal, no comercial. Android e iOS, en horizontal (tablet y móvil).
 
 - Arquitectura, decisiones y roadmap: [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md)
 - Instalar en Android (APK) e iPhone (TestFlight): [`docs/INSTALACION.md`](docs/INSTALACION.md)
@@ -13,12 +13,12 @@ con Garmin. Uso personal, no comercial. Android e iOS, en horizontal (tablet y m
 | Fase | Contenido | Estado |
 |---|---|---|
 | 0 | Monorepo, CI, tests | ✅ |
-| 1 | GPX + simulador + mapa 2D con velocidad virtual + overlay + perfil | ✅ (pendiente de prueba en dispositivo) |
-| 2 | Rodillo real BLE (FTMS: lectura, ERG, simulación) y pulsómetro | ✅ (pendiente de prueba con el D500) |
+| 1 | GPX + simulador + mapa 2D con velocidad virtual + overlay + perfil | ✅ |
+| 2 | Rodillo real BLE (FTMS: lectura, ERG, simulación) y pulsómetro | ✅ |
 | 3 | Navegación nueva, entrenos estructurados, sesión automática, .fit, planes (6 partes) | ✅ (6 partes) |
-| 4 | Sincronización con Garmin Connect (backend FastAPI) | ⏳ |
-| 5 | Modo libre con giros (OSM) y mandos Zwift | ⏳ |
-| 6 | 3D (prueba con Three.js hecha y retirada; más adelante, prueba con Unity) e integración con Strava | ⏳ |
+| 4 | Sincronización con Garmin Connect (backend FastAPI), con reintentos automáticos | ✅ |
+| 5 | 3D (prueba con Three.js hecha y retirada; más adelante, prueba con Unity) e integración con Strava | ⏳ |
+| 6 | Modo libre con giros (OSM) y mandos Zwift | ⏳ |
 
 ### Trainiq
 
@@ -32,6 +32,16 @@ con Garmin. Uso personal, no comercial. Android e iOS, en horizontal (tablet y m
   `mapride://trainiq-workout/<id>` espera a la sesión de MapRide, conecta Trainiq si hace
   falta, pide `GET /api/mapride/workouts/:id` y abre el entreno.
 - La actividad sube a Garmin y Trainiq la vincula sola con el entreno planificado.
+
+### Fase 4: Garmin
+
+- **Subida automática** de cada actividad al guardarla. Si falla (sin conexión con el
+  servidor, Garmin caído, sesión caducada…) queda en cola y **se reintenta sola** con la app
+  abierta, cada vez más espaciada (de 2 min a 6 h), sin duplicarla. También se puede
+  reintentar a mano desde la actividad.
+- **Recorridos** y **entreno del día** del calendario de Garmin.
+- Cuenta con *Iniciar sesión con Apple* y copia de los datos en el servidor propio
+  ([`backend/`](backend/README.md)).
 
 ### Fase 3 — parte 6: planes, forma y récords
 

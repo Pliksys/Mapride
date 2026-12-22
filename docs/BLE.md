@@ -37,7 +37,7 @@ decodificación de protocolos es TypeScript puro en `packages/core/src/devices/b
    "Pendiente 6 %" debe notarse más duro que "Pendiente 0 %".
 4. Si algo falla, nRF Connect (Android) permite ver servicios y características.
 
-## Pendiente (fase 5)
+## Pendiente (fase 6)
 
 Mandos Zwift Click/Play: protocolo propio (documentado por la comunidad), se
 añadirán como otro tipo de dispositivo con acciones abstractas (`ControllerAction`).

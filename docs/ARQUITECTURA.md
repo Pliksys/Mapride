@@ -1,6 +1,7 @@
 # MapRide — Propuesta de arquitectura, stack y roadmap
 
-> Estado: **aprobada**. Fase 0 + 1 implementadas (ver README). Las decisiones
+> Estado: **aprobada**. Fases 0 a 4 implementadas (ver README). El 22/12/2026 se
+> intercambiaron las fases 5 y 6: primero 3D y Strava, después modo libre y mandos. Las decisiones
 > tomadas tras las respuestas del usuario están en la sección 0.
 
 ## 0. Decisiones confirmadas (respuestas del usuario)
@@ -10,7 +11,7 @@
 | Plataforma inicial | **Android primero**, tablet y móvil, **siempre en horizontal**. iOS más adelante. |
 | Rodillo | **Van Rysel D500** (Decathlon): FTMS por Bluetooth (y ANT+ FE-C, que no usamos). Se verificará en fase 2 con nRF Connect. FE-C sobre BLE queda **fuera** salvo necesidad. |
 | Pulsómetros | **COROS** (brazalete) y **Garmin HRM 600**: ambos emiten Heart Rate Service estándar por BLE. |
-| Mandos | **Zwift Click/Play** (los que venían con el rodillo) → fase 5. Sterzo descartado por ahora. |
+| Mandos | **Zwift Click/Play** (los que venían con el rodillo) → fase 6. Sterzo descartado por ahora. |
 | Backend | PC de casa (Docker Compose) al principio; después a la infraestructura de casa en **Kubernetes con Argo CD** (se dejarán manifiestos/Helm en fase 4). |
 | Mapa | **Satélite desde el principio**: MapTiler "hybrid" (plan gratuito con clave). Sin clave cae a calles de OpenFreeMap. |
 | Usuarios | Cada persona con su móvil y su perfil (un perfil por dispositivo). Cada uno sincroniza con su propia cuenta de Garmin. |
@@ -52,7 +53,7 @@ Ajustes de implementación respecto a la propuesta original (fase 1):
                               ┌──────────▼──────────┐
                               │ Backend FastAPI     │  (PC de casa / NAS / RPi / VPS)
                               │ ├─ /sync/garmin     │  ← módulo aislado garminconnect
-                              │ └─ /strava (fase 6) │
+                              │ └─ /strava (fase 5) │
                               └─────────────────────┘
 ```
 
@@ -109,7 +110,7 @@ es Python; no hay equivalente igual de mantenido en Node. El backend es pequeño
 - `POST /sync/garmin/login` — login inicial (soporta MFA), guarda tokens OAuth en disco
   del servidor (nunca en el móvil, nunca en el repo).
 - `GET /health`.
-- Fase 6: OAuth de Strava (el *client secret* debe vivir en servidor).
+- Fase 5: OAuth de Strava (el *client secret* debe vivir en servidor).
 
 Diseño del módulo aislado:
 
@@ -136,7 +137,7 @@ Gestión de dependencias con `uv`, tests con `pytest`.
 
 ## 4. Mapas: plataforma, costes y límites
 
-### Recomendación para fases 1–5: **MapLibre Native + teselas vectoriales OSM**
+### Recomendación para el mapa 2D: **MapLibre Native + teselas vectoriales OSM**
 
 | Pieza | Opción elegida | Coste | Límites |
 |---|---|---|---|
@@ -148,7 +149,7 @@ Gestión de dependencias con `uv`, tests con `pytest`.
 
 Coste total previsto para uso personal: **0 €**.
 
-### Opciones a evaluar en fase 6 (3D / Street View)
+### Opciones a evaluar en fase 5 (3D / Street View)
 
 | Opción | Coste | Notas |
 |---|---|---|
@@ -211,7 +212,7 @@ Heart Rate Service `0x180D` / `0x2A37` — ✅ estándar, trivial.
 
 Se implementa una interfaz `Controller` que emite acciones abstractas
 (`steerLeft`, `steerRight`, `straight`, `action1`, `uTurn`…), de modo que cualquier
-mando nuevo es un adaptador más. Mandos reales: **fase 5**, con prueba de concepto
+mando nuevo es un adaptador más. Mandos reales: **fase 6**, con prueba de concepto
 primero contra tu hardware concreto.
 
 ### Simuladores (desde fase 1)
@@ -284,7 +285,7 @@ como "ciclismo virtual" y no contamina los récords de exterior), `activity`.
 Tests: decodificar con el Decoder oficial (CRC/integridad), comprobar totales y,
 en CI, validar también con `fitdecode` en Python.
 
-### Modo libre (fase 5)
+### Modo libre (fase 6)
 
 - Descarga de la red viaria por Overpass en una caja alrededor del ciclista
   (`highway` aptos para bici; excluye autopistas/autovías), con prefetch por delante
@@ -306,7 +307,7 @@ SQLite (`expo-sqlite` + Drizzle con migraciones):
 - `activities` (id, fecha, ruta/entreno, resumen, ruta del .fit, estado de sync)
 - `activity_samples` (1 Hz; permite regenerar el .fit y recuperar una sesión si la app se cierra)
 - `settings` / `rider_profile` (peso, FTP, CdA, Crr, dispositivos emparejados)
-- `osm_cache` (fase 5)
+- `osm_cache` (fase 6)
 
 Ficheros (GPX originales, rutas procesadas, .fit) en el directorio de documentos de la app.
 
@@ -339,7 +340,7 @@ Mapride/
 │       ├── src/ride/               # RideEngine, Recorder
 │       ├── src/devices/            # interfaces, simuladores, codecs FTMS/FE-C/HRS (bytes ↔ objetos)
 │       ├── src/fit/                # encoder de actividad
-│       ├── src/freeride/           # grafo viario, Overpass (fase 5)
+│       ├── src/freeride/           # grafo viario, Overpass (fase 6)
 │       └── test/fixtures/          # GPX/TCX/FIT/ZWO/ERG/MRC de ejemplo
 ├── backend/                        # FastAPI (Python, uv)
 │   ├── app/{main.py, api/, core/config.py}
@@ -473,21 +474,21 @@ Alcance acordado con el usuario:
   TSS de las actividades y récords de potencia (5 s, 1′, 5′, 20′).
 - Tests: parsers de entrenos, motor de entrenos, vueltas, pausa automática y FIT (round-trip).
 
-### Fase 4 — Sincronización con Garmin
+### Fase 4 — Sincronización con Garmin (hecha)
 - Backend FastAPI con proveedor `garminconnect` aislado, login con MFA, subida de .fit.
-- Cola de sincronización en la app con reintentos y estado por actividad.
-- Docker Compose + guía de despliegue (LAN/Tailscale).
+- Cola de subidas en la app (`garmin_queue`) con reintentos automáticos y estado por actividad.
+- Despliegue en el clúster con Argo CD (`Pliksys/helm`), en vez del Docker Compose previsto.
 
-### Fase 5 — Modo libre y mandos
-- Grafo viario OSM (Overpass) + DEM, detección de cruces, elección de giro.
-- Modo libre combinable con entreno estructurado.
-- Adaptadores de mandos (según tu hardware ❓): Zwift Click/Play, Sterzo, teclado.
-
-### Fase 6 — 3D / Street View y Strava
+### Fase 5 — 3D / Street View y Strava
 - Segundo `MapAdapter` 3D (Mapbox 3D o MapLibre con terreno; prueba de Google 3D Tiles).
 - Strava: OAuth vía backend, listar rutas guardadas, importar GPX. Ojo: las apps nuevas
   de la API de Strava empiezan limitadas a un único atleta (el propietario); para que la
   use más gente hay que solicitar ampliación de capacidad a Strava.
+
+### Fase 6 — Modo libre y mandos
+- Grafo viario OSM (Overpass) + DEM, detección de cruces, elección de giro.
+- Modo libre combinable con entreno estructurado.
+- Adaptadores de mandos (según tu hardware ❓): Zwift Click/Play, Sterzo, teclado.
 
 ---
 

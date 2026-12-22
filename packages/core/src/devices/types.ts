@@ -40,5 +40,5 @@ export interface SensorReadings {
   heartRateBpm: number | null;
 }
 
-/** Acciones abstractas de mandos y botones (fase 5 las usará el modo libre). */
+/** Acciones abstractas de mandos y botones (fase 6 las usará el modo libre). */
 export type ControllerAction = 'steerLeft' | 'steerRight' | 'straight' | 'uTurn' | 'action1' | 'action2';
