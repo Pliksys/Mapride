@@ -145,6 +145,14 @@ const MIGRATIONS: string[] = [
     WHEN (SELECT applying FROM sync_meta) = 0 AND NEW.key IN ('appSettings', 'activePlan')
     BEGIN INSERT OR REPLACE INTO sync_outbox (kind, item_id, changed_at) VALUES ('setting', NEW.key, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END;
   `,
+  // v8: subidas a Garmin pendientes de reintentar (solo las de este móvil)
+  `
+  CREATE TABLE IF NOT EXISTS garmin_queue (
+    activity_id TEXT PRIMARY KEY,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    next_at INTEGER NOT NULL          -- ms; no se reintenta antes
+  );
+  `,
 ];
 
 export async function migrate(db: SQLiteDatabase): Promise<void> {

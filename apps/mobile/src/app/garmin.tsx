@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { Button } from '../components/Button';
 import { backend, backendConfig, type BackendConfig, type Me } from '../services/backend';
+import { garminQueueCount, retryGarminUploads, useGarminUploads } from '../services/garmin-sync';
 import { pendingCount } from '../services/sync';
 import { useAccount } from '../state/account';
 import { useSettings } from '../state/settings';
@@ -20,6 +21,8 @@ export default function AccountScreen() {
 
   const [me, setMe] = useState<Me | null>(null);
   const [pending, setPending] = useState(0);
+  const [garminPending, setGarminPending] = useState(0);
+  const uploadsVersion = useGarminUploads((s) => s.version);
   const [error, setError] = useState<string | null>(null);
   const [phase, setPhase] = useState<Phase>('idle');
   const [email, setEmail] = useState('');
@@ -49,6 +52,17 @@ export default function AccountScreen() {
   useEffect(() => {
     void pendingCount(db).then(setPending);
   }, [db, account.syncing]);
+
+  useEffect(() => {
+    void garminQueueCount(db).then(setGarminPending);
+  }, [db, uploadsVersion]);
+
+  /** Garmin recién conectado: lo que esperaba a la sesión se sube ya. */
+  const garminConnected = async () => {
+    await refresh();
+    const { backendUrl, ftpW, garminAutoUpload } = useSettings.getState().settings;
+    if (garminAutoUpload) void retryGarminUploads(db, backendUrl, ftpW, { now: true }).catch(() => undefined);
+  };
 
   const run = async (fn: (cfg: BackendConfig) => Promise<void>) => {
     setError(null);
@@ -83,7 +97,7 @@ export default function AccountScreen() {
         setPhase('mfa');
         return;
       }
-      await refresh();
+      await garminConnected();
     });
 
   const sendCode = () =>
@@ -92,7 +106,7 @@ export default function AccountScreen() {
       await backend.garminMfa(cfg, mfaSession, code.trim());
       setMfaSession(null);
       setCode('');
-      await refresh();
+      await garminConnected();
     });
 
   const garminLogout = () =>
@@ -142,6 +156,11 @@ export default function AccountScreen() {
               <Text style={styles.dim}>
                 Garmin las reenvía a Strava, TrainingPeaks u otras apps si las tienes enlazadas en Garmin Connect.
               </Text>
+              {garminPending > 0 && settings.garminAutoUpload && (
+                <Text style={styles.dim}>
+                  {garminPending === 1 ? '1 actividad pendiente' : `${garminPending} actividades pendientes`} de subir: se reintenta sola con la app abierta.
+                </Text>
+              )}
               <Button title="Desconectar Garmin" variant="secondary" onPress={garminLogout} disabled={busy} />
             </>
           ) : phase === 'mfa' ? (

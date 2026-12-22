@@ -38,3 +38,4 @@ export * from './route/map-features';
 export * from './ride/ghost';
 export * from './ride/camera';
 export * from './devices/stale-cadence';
+export * from './util/upload-retry';

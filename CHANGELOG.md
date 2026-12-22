@@ -24,6 +24,13 @@ Run workflow**. Cada PR añade sus cambios en "Sin publicar".
 
 ## [Sin publicar]
 
+## 0.13.0 — 2026-12-22
+
+- **Las subidas a Garmin que fallan se reintentan solas:** si al guardar no hay conexión
+  con el servidor, Garmin no responde o su sesión ha caducado, la actividad queda en cola y
+  se vuelve a intentar con la app abierta (nunca mientras ruedas), sin duplicarla. Al volver a
+  conectar Garmin se suben las pendientes. Con esto queda cerrada la fase 4.
+
 ## 0.12.1 — 2026-12-17
 
 - **Abrir un entreno desde Trainiq:** el botón «Abrir en MapRide» de Trainiq (o su QR en el

@@ -1,4 +1,5 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
+import { usePathname } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, AppState, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -6,6 +7,7 @@ import { Logo } from '../../brand/Logo';
 import { Wordmark } from '../../brand/Wordmark';
 import { Button } from '../../components/Button';
 import { env } from '../../config';
+import { retryGarminUploads } from '../../services/garmin-sync';
 import { useAccount } from '../../state/account';
 import { syncTrainiqProfile } from './trainiqProfile';
 import { useSettings } from '../../state/settings';
@@ -23,6 +25,9 @@ export function AuthGate() {
   const db = useSQLiteContext();
   const status = useAccount((s) => s.status);
   const restoring = useAccount((s) => s.restoring);
+
+  const lastSyncAt = useAccount((s) => s.lastSyncAt);
+  const riding = usePathname().startsWith('/ride/');
 
   useEffect(() => {
     void useAccount.getState().init(db);
@@ -44,6 +49,14 @@ export function AuthGate() {
       clearInterval(timer);
     };
   }, [status, db]);
+
+  // Subidas a Garmin pendientes: tras cada sincronización correcta (el servidor
+  // responde) y nunca rodando, porque generar el .fit ocupa un momento.
+  useEffect(() => {
+    const { backendUrl, ftpW, garminAutoUpload } = useSettings.getState().settings;
+    if (status !== 'active' || !lastSyncAt || riding || !garminAutoUpload) return;
+    retryGarminUploads(db, backendUrl, ftpW).catch(() => undefined);
+  }, [status, lastSyncAt, riding, db]);
 
   if (status === 'active' && !restoring) return null;
   return (

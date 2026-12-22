@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../../components/Button';
 import { getBackendToken } from '../../services/backend';
-import { getGarminSync, uploadActivityToGarmin, type GarminSync } from '../../services/garmin-sync';
+import { getGarminSync, uploadActivityToGarmin, useGarminUploads, type GarminSync } from '../../services/garmin-sync';
 import { useSettings } from '../../state/settings';
 import { colors } from '../../theme';
 
@@ -12,7 +12,8 @@ const dateFmt = new Intl.DateTimeFormat('es-ES', { dateStyle: 'short', timeStyle
 
 /**
  * Estado de la actividad en Garmin Connect y botón para subirla. Con `auto`
- * (recién guardada) la sube sola si está activada la subida automática.
+ * (recién guardada) la sube sola si está activada la subida automática; si falla,
+ * se reintenta en segundo plano (ver `retryGarminUploads`).
  */
 export function GarminSyncRow({ activityId, auto }: { activityId: string; auto?: boolean }) {
   const db = useSQLiteContext();
@@ -21,14 +22,16 @@ export function GarminSyncRow({ activityId, auto }: { activityId: string; auto?:
   const [configured, setConfigured] = useState(false);
   const [busy, setBusy] = useState(false);
   const autoDone = useRef(false);
+  const version = useGarminUploads((s) => s.version);
 
   const upload = useCallback(async () => {
     setBusy(true);
     try {
-      setSync(await uploadActivityToGarmin(db, backendUrl, activityId, ftpW));
+      await uploadActivityToGarmin(db, backendUrl, activityId, ftpW);
     } catch {
-      setSync(await getGarminSync(db, activityId));
+      // El motivo queda guardado en la actividad.
     } finally {
+      setSync(await getGarminSync(db, activityId));
       setBusy(false);
     }
   }, [db, backendUrl, activityId, ftpW]);
@@ -44,7 +47,7 @@ export function GarminSyncRow({ activityId, auto }: { activityId: string; auto?:
         void upload();
       }
     })();
-  }, [db, activityId, backendUrl, auto, garminAutoUpload, upload]);
+  }, [db, activityId, backendUrl, auto, garminAutoUpload, upload, version]);
 
   if (!configured) {
     return (
@@ -69,7 +72,8 @@ export function GarminSyncRow({ activityId, auto }: { activityId: string; auto?:
       ) : (
         <>
           {sync?.status === 'error' && <Text style={styles.error}>No se pudo subir: {sync.error}</Text>}
-          <Button title={sync?.status === 'error' ? 'Reintentar subida a Garmin' : 'Subir a Garmin Connect'} variant="cta" compact onPress={() => void upload()} />
+          {sync?.queued && garminAutoUpload && <Text style={styles.dim}>Se volverá a intentar sola con la app abierta.</Text>}
+          <Button title={sync?.status === 'error' ? 'Reintentar ahora' : 'Subir a Garmin Connect'} variant="cta" compact onPress={() => void upload()} />
         </>
       )}
     </View>

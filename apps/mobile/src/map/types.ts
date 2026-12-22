@@ -2,7 +2,7 @@ import type { ProcessedRoute } from '@mapride/core';
 
 /**
  * Contrato de la capa de mapa. La pantalla de pedaleo sólo habla con esta
- * interfaz; hoy la implementa MapLibre 2D y en la fase 6 se añadirán
+ * interfaz; hoy la implementa MapLibre 2D y en la fase 5 se añadirán
  * implementaciones 3D (Mapbox, Google 3D Tiles…) o Street View.
  */
 export interface MapCamera {
