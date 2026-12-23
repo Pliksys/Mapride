@@ -163,7 +163,8 @@ export default function SettingsScreen() {
             </View>
             <Text style={styles.hint}>
               Como el auto lap de Garmin: cada tantos km se cierra una vuelta, sale un aviso con su tiempo y queda como vuelta
-              en el .fit. Sin ella, las vueltas son las del circuito.
+              en el .fit. Sin ella, las vueltas son las del circuito. En los entrenos estructurados no se usa: cada bloque
+              es una vuelta.
             </Text>
           </Section>
           <Section title="Simulador (sin rodillo)">

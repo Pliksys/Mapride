@@ -18,7 +18,7 @@ export const PauseSummary = memo(function PauseSummary({ engine, reason, autoRes
   const power = engine.getSamples().map((x) => x.powerW);
   const np = normalizedPower(power);
   const kj = workKj(power);
-  const lap = engine.snapshot().split;
+  const { split: lap, lastSplit } = engine.snapshot();
   const r = (v: number | null, u: string) => (v == null ? '—' : `${Math.round(v)} ${u}`);
   return (
     <View style={styles.backdrop} pointerEvents="box-none">
@@ -37,7 +37,7 @@ export const PauseSummary = memo(function PauseSummary({ engine, reason, autoRes
           <Stat label="Pulso medio" value={r(sum.avgHeartRateBpm, 'ppm')} />
           <Stat label="Pulso máx." value={r(sum.maxHeartRateBpm, 'ppm')} />
           <Stat label="Cadencia" value={r(sum.avgCadenceRpm, 'rpm')} />
-          {lap > 1 && <Stat label="Vueltas" value={String(lap - 1)} />}
+          {lap > 1 && <Stat label={lastSplit?.name != null ? 'Bloques' : 'Vueltas'} value={String(lap - 1)} />}
         </View>
         <View style={styles.actions}>
           <Button title="Seguir" onPress={onResume} />

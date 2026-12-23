@@ -10,6 +10,7 @@ import {
   SimulatedHeartRate,
   SimulatedTrainer,
   smoothBearing,
+  stepName,
   StaleCadenceFilter,
   approach,
   dynamicCameraTarget,
@@ -296,6 +297,14 @@ export function useRideSession(
           : null,
       );
       const snap = engine.tick(dt, { powerW, cadenceRpm, heartRateBpm }, now);
+      // En un entreno, las vueltas son sus bloques (sin auto lap ni circuito).
+      if (ws) {
+        engine.setBlock(
+          ws.step
+            ? { index: ws.stepIndex, name: stepName(ws.step) }
+            : { index: ws.stepIndex, name: 'Después del entreno', extra: true },
+        );
+      }
       if (ws && wk && riding && !ws.finished) {
         const pos = Math.floor(totalDurationS(wk.workout) - ws.totalRemainingS);
         if (pos >= 0 && pos < actualRef.current.length) actualRef.current[pos] = powerW;

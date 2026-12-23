@@ -53,7 +53,7 @@ Uso personal, no comercial. Android e iOS, en horizontal (tablet y móvil).
 
 - **Exportar .fit** de cada actividad (SDK oficial de Garmin): ciclismo virtual con
   potencia, cadencia, pulso, velocidad, distancia, altitud, GPS virtual (no en entrenos
-  sin mapa), un *lap* por vuelta y totales con NP, IF y TSS. Se comparte con la hoja del
+  sin mapa), un *lap* por vuelta (en los entrenos, uno por bloque) y totales con NP, IF y TSS. Se comparte con la hoja del
   sistema (Garmin Connect, Strava, TrainingPeaks, Archivos…).
 - **Importar rutas** en **GPX, TCX y FIT** (recorridos o actividades con GPS).
 - **Ruta desde mi ubicación**: circuito de 10–60 km que empieza y acaba en casa,

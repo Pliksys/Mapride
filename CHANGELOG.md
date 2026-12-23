@@ -24,6 +24,14 @@ Run workflow**. Cada PR añade sus cambios en "Sin publicar".
 
 ## [Sin publicar]
 
+## 0.13.1 — 2026-12-23
+
+- **En los entrenos estructurados, las vueltas son los bloques:** ya no se cuentan la
+  vuelta automática por km ni las del circuito. Cada bloque (calentamiento, series,
+  vuelta a la calma…) es una vuelta en el .fit, en Garmin y en el detalle de la
+  actividad, con su nombre. Al cambiar de bloque sale un aviso con el tiempo y los
+  vatios del que acaba y lo que toca ahora.
+
 ## 0.13.0 — 2026-12-22
 
 - **Las subidas a Garmin que fallan se reintentan solas:** si al guardar no hay conexión

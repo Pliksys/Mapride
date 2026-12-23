@@ -1,4 +1,5 @@
 import { Encoder, Profile } from '@garmin/fitsdk';
+import { groupBySplit, splitNameOf } from '../ride/laps';
 import type { RideSample } from '../ride/ride-engine';
 import { normalizedPower, workKj } from '../stats/power';
 import { trainingStressScore } from '../stats/weekly';
@@ -162,13 +163,8 @@ export function encodeActivityFit(input: FitActivityInput): Uint8Array {
 
   put(M.EVENT, { timestamp: end, event: 'timer', eventType: 'stopAll', eventGroup: 0 });
 
-  // Un lap por vuelta: la automática por distancia o, sin ella, la del circuito.
-  const lapGroups: RideSample[][] = [];
-  for (const s of samples) {
-    const last = lapGroups.at(-1);
-    if (!last || (last[0]!.split ?? last[0]!.lap) !== (s.split ?? s.lap)) lapGroups.push([s]);
-    else last.push(s);
-  }
+  // Un lap por vuelta: el bloque del entreno, la automática por distancia o la del circuito.
+  const lapGroups = groupBySplit(samples);
   lapGroups.forEach((group, i) => {
     // Cada lap empieza donde terminó el anterior para no perder distancia.
     const seg = i > 0 ? [lapGroups[i - 1]!.at(-1)!, ...group] : group;
@@ -178,7 +174,7 @@ export function encodeActivityFit(input: FitActivityInput): Uint8Array {
       timestamp: new Date(seg.at(-1)!.timestampMs),
       event: 'lap',
       eventType: 'stop',
-      lapTrigger: i === lapGroups.length - 1 ? 'sessionEnd' : 'distance',
+      lapTrigger: i === lapGroups.length - 1 ? 'sessionEnd' : splitNameOf(group) != null ? 'time' : 'distance',
       sport: 'cycling',
       subSport: 'virtualActivity',
       ...totals(seg, ftpW),

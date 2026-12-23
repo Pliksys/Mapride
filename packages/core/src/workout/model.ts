@@ -41,6 +41,20 @@ export interface Workout {
   steps: WorkoutStep[];
 }
 
+const STEP_KIND: Record<StepIntensity, string> = {
+  warmup: 'Calentamiento',
+  active: 'Trabajo',
+  rest: 'Recuperación',
+  cooldown: 'Vuelta a la calma',
+  free: 'Libre',
+};
+
+/** Nombre de un paso para mostrarlo: su etiqueta o su tipo, y la repetición si la hay. */
+export function stepName(step: WorkoutStep): string {
+  const base = step.label?.trim() || STEP_KIND[step.intensity];
+  return step.repeat ? `${base} ${step.repeat.index}/${step.repeat.of}` : base;
+}
+
 export const totalDurationS = (w: Workout): number => w.steps.reduce((s, st) => s + st.durationS, 0);
 
 /** Vatios objetivo de un paso a `t` segundos de su inicio (null si es libre). */

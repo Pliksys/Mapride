@@ -29,6 +29,7 @@ import {
   ghostGap,
   ghostTrack,
   pickGhost,
+  stepName,
   type GhostTrack,
 } from '@mapride/core';
 import { Button } from '../../components/Button';
@@ -633,7 +634,7 @@ export function RideView({ route, useSimulator, workout = null, mapless = false,
           <View style={styles.bottomHeader}>
             <Text style={[styles.routeName, compact && { fontSize: 9 }]} numberOfLines={1}>
               {workout ? `${workout.name} · ${route.name}` : route.name}
-              {session.loop ? ` · vuelta ${s.lap}` : ''}
+              {session.loop && !workout ? ` · vuelta ${s.lap}` : ''}
             </Text>
             <Text style={[styles.remaining, compact && { fontSize: 9 }]}>
               {Math.round(s.progress * 100)} %
@@ -683,7 +684,13 @@ export function RideView({ route, useSimulator, workout = null, mapless = false,
         </View>
       )}
 
-      <LapToast split={s.lastSplit} compact={compact} />
+      <LapToast
+        split={s.lastSplit}
+        next={!wk ? null : wk.step ? `Ahora: ${stepName(wk.step)}` : '¡Entreno completado!'}
+        nextTarget={wk?.step ? stepInfo(wk.step, settings.ftpW, wk.intensity).text : null}
+        nextColor={wk?.step ? stepInfo(wk.step, settings.ftpW, wk.intensity).color : null}
+        compact={compact}
+      />
 
       {s.status === 'paused' && (
         <PauseSummary
