@@ -37,7 +37,21 @@ export interface SplitInfo {
   distanceM: number;
   avgPowerW: number;
   avgSpeedMs: number;
+  /** Nombre del bloque, si la vuelta es un bloque de un entreno estructurado. */
+  name?: string;
 }
+
+/** Bloque en curso de un entreno estructurado: cada uno es una vuelta. */
+export interface RideBlock {
+  /** Posición del bloque en el entreno (0, 1, …). */
+  index: number;
+  name: string;
+  /** Lo que se rueda después del último bloque (no es parte del entreno). */
+  extra?: boolean;
+}
+
+/** Lo rodado tras el último bloque no es vuelta propia si dura menos (s). */
+const MIN_EXTRA_S = 30;
 
 export interface TrainerLog {
   mode: 'sim' | 'erg' | null;
@@ -75,6 +89,8 @@ export interface RideEngineState {
   splitStartM?: number;
   splitStartEnergyJ?: number;
   lastSplit?: SplitInfo | null;
+  /** Bloque del entreno en curso; ausente sin entreno y en guardados antiguos. */
+  block?: RideBlock | null;
 }
 
 /** Resumen de un estado guardado (para guardar la actividad sin reabrir la ruta). */
@@ -119,10 +135,13 @@ export interface RideSample {
   /** Vuelta del circuito (1, 2, …). */
   lap: number;
   /**
-   * Vuelta del .fit (1, 2, …): la automática por distancia o, sin ella, la del
-   * circuito. Ausente en actividades antiguas (entonces vale `lap`).
+   * Vuelta del .fit (1, 2, …): el bloque del entreno estructurado; sin entreno,
+   * la automática por distancia o la del circuito. Ausente en actividades
+   * antiguas (entonces vale `lap`).
    */
   split?: number;
+  /** Nombre del bloque del entreno; solo en la primera muestra de su vuelta. */
+  splitName?: string;
 }
 
 export interface RideSnapshot {
@@ -134,7 +153,7 @@ export interface RideSnapshot {
   positionM: number;
   /** Vuelta actual del circuito (1, 2, …). */
   lap: number;
-  /** Vuelta actual (auto lap o circuito) y lo que lleva. */
+  /** Vuelta actual (bloque, auto lap o circuito) y lo que lleva. */
   split: number;
   splitElapsedS: number;
   splitDistanceM: number;
@@ -189,6 +208,9 @@ export class RideEngine {
   private splitStartM = 0;
   private splitStartEnergyJ = 0;
   private lastSplit: SplitInfo | null = null;
+  private block: RideBlock | null = null;
+  /** El nombre del bloque está por anotar en la siguiente muestra. */
+  private blockNamePending = false;
   private speedMs = 0;
   private ascentM = 0;
   private routeState: RouteState;
@@ -245,6 +267,7 @@ export class RideEngine {
 
   finish(): void {
     if (this.status !== 'finished') {
+      this.mergeShortExtra();
       this.status = 'finished';
       this.speedMs = 0;
     }
@@ -304,8 +327,11 @@ export class RideEngine {
       this.cadTime += dtS;
     }
 
-    // Vueltas: por distancia con auto lap; si no, al dar la vuelta al circuito.
-    if (this.autoLapM) {
+    // Vueltas: en un entreno, sus bloques (`setBlock`); si no, por distancia con
+    // auto lap o al dar la vuelta al circuito.
+    if (this.block) {
+      // nada: las cierra setBlock
+    } else if (this.autoLapM) {
       while (this.riddenM >= this.splitStartM + this.autoLapM) this.closeSplit(this.splitStartM + this.autoLapM);
     } else if (wrapped) {
       this.closeSplit(this.riddenM);
@@ -336,8 +362,10 @@ export class RideEngine {
       grade: this.routeState.grade,
       lap: this.lap,
       split: this.split,
+      ...(this.block && this.blockNamePending ? { splitName: this.block.name } : {}),
       ...(this.trainerLog ? { trainer: this.trainerLog } : {}),
     });
+    this.blockNamePending = false;
   }
 
   /** Cierra la vuelta en curso; la siguiente empieza en `atM` (distancia recorrida). */
@@ -350,6 +378,7 @@ export class RideEngine {
       distanceM,
       avgPowerW: timeS > 0 ? (this.energyJ - this.splitStartEnergyJ) / timeS : 0,
       avgSpeedMs: timeS > 0 ? distanceM / timeS : 0,
+      ...(this.block ? { name: this.block.name } : {}),
     };
     this.split += 1;
     this.splitStartS = this.elapsedS;
@@ -360,6 +389,30 @@ export class RideEngine {
   /** Cambia la vuelta automática (metros; 0 o null = vueltas del circuito). */
   setAutoLap(m: number | null): void {
     this.autoLapM = m && m > 0 ? m : null;
+  }
+
+  /**
+   * Bloque en curso del entreno estructurado. Mientras lo haya, las vueltas son
+   * los bloques (ni auto lap ni circuito): al cambiar, se cierra la vuelta. Se
+   * puede llamar en cada tick, después de `tick`.
+   */
+  setBlock(block: RideBlock): void {
+    if (this.block?.index === block.index) return;
+    // Un bloque saltado nada más empezar no cuenta como vuelta.
+    if (this.block && this.elapsedS - this.splitStartS >= 1) this.closeSplit(this.riddenM);
+    this.block = block;
+    this.blockNamePending = true;
+  }
+
+  /** Si se termina justo después del último bloque, esos segundos se quedan en él. */
+  private mergeShortExtra(): void {
+    if (!this.block?.extra || this.split <= 1 || this.elapsedS - this.splitStartS >= MIN_EXTRA_S) return;
+    const from = this.split;
+    this.samples = this.samples.map((s) => {
+      if (s.split !== from) return s;
+      const { splitName: _, ...rest } = s;
+      return { ...rest, split: from - 1 };
+    });
   }
 
   /** Estado para guardar (copia: no cambia aunque la sesión siga). */
@@ -386,6 +439,7 @@ export class RideEngine {
       splitStartM: this.splitStartM,
       splitStartEnergyJ: this.splitStartEnergyJ,
       lastSplit: this.lastSplit,
+      block: this.block,
     };
   }
 
@@ -414,6 +468,8 @@ export class RideEngine {
     this.splitStartEnergyJ =
       s.splitStartEnergyJ ?? (s.elapsedS > 0 ? (s.energyJ * this.splitStartS) / s.elapsedS : 0);
     this.lastSplit = s.lastSplit ?? null;
+    this.block = s.block ?? null;
+    this.blockNamePending = this.block != null && s.samples.at(-1)?.split !== this.split;
     this.speedMs = 0;
     this.routeState = routeStateAt(this.cfg.route, this.positionM);
     this.status = this.elapsedS > 0 ? 'paused' : 'ready';

@@ -53,6 +53,7 @@ export default function ActivityScreen() {
   }, [db, a?.routeId, a?.distanceM]);
   // Sin ruta (entreno sin mapa) las posiciones son virtuales: no hay mapa.
   const splits = useMemo(() => (a ? splitsFromSamples(a.samples) : []), [a]);
+  const byBlocks = splits.some((l) => l.name != null);
   const track = useMemo(() => (a?.routeId ? activityTrack(a.samples) : null), [a]);
 
   if (!a) return null;
@@ -125,16 +126,18 @@ export default function ActivityScreen() {
       </View>
       {splits.length > 1 && (
         <View style={styles.laps}>
-          <Text style={styles.statLabel}>Vueltas</Text>
+          <Text style={styles.statLabel}>{byBlocks ? 'Bloques' : 'Vueltas'}</Text>
           <View style={[styles.lapRow, styles.lapHead]}>
-            {['#', 'Tiempo', 'Distancia', 'Potencia', 'Velocidad'].map((h) => (
-              <Text key={h} style={[styles.lapCell, styles.lapHeadText]}>{h}</Text>
+            {[byBlocks ? 'Bloque' : '#', 'Tiempo', 'Distancia', 'Potencia', 'Velocidad'].map((h, i) => (
+              <Text key={h} style={[styles.lapCell, byBlocks && i === 0 && styles.lapName, styles.lapHeadText]}>{h}</Text>
             ))}
           </View>
           {splits.map((l) => (
             <View key={l.index} style={styles.lapRow}>
-              <Text style={styles.lapCell}>{l.index}</Text>
-              <Text style={styles.lapCell}>{formatDuration(l.timeS)}</Text>
+              <Text style={[styles.lapCell, byBlocks && styles.lapName]} numberOfLines={2}>
+                {l.name != null ? `${l.index}. ${l.name}` : l.index}
+              </Text>
+              <Text style={styles.lapCell}>{formatDuration(Math.round(l.timeS))}</Text>
               <Text style={styles.lapCell}>{(l.distanceM / 1000).toFixed(2).replace('.', ',')} km</Text>
               <Text style={[styles.lapCell, { color: colors.power }]}>{Math.round(l.avgPowerW)} W</Text>
               <Text style={styles.lapCell}>{msToKmh(l.avgSpeedMs).toFixed(1).replace('.', ',')} km/h</Text>
@@ -179,5 +182,6 @@ const styles = StyleSheet.create({
   lapRow: { flexDirection: 'row', paddingVertical: 5 },
   lapHead: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   lapHeadText: { color: colors.textDim, fontSize: 11, fontWeight: '600' },
+  lapName: { flex: 2, paddingRight: 8 },
   lapCell: { flex: 1, color: colors.text, fontSize: 14, fontVariant: ['tabular-nums'] },
 });
