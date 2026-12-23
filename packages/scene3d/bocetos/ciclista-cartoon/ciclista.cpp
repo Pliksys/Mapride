@@ -17,7 +17,7 @@ static inline f smin(f a,f b,f k){f h=max(k-fabsf(a-b),0.f)/k;return min(a,b)-h*
 static inline f ell(V p,V c,V r){p=p-c;V a{p.x/r.x,p.y/r.y,p.z/r.z},b{a.x/r.x,a.y/r.y,a.z/r.z};f k=len(a),m=len(b);return m<1e-6f?-min(r.x,min(r.y,r.z)):k*(k-1)/m;}
 static inline f cone(V p,V a,V b,f r1,f r2){V ba=b-a,pa=p-a;f h=cl(dot(pa,ba)/dot(ba,ba));return len(pa-ba*h)-(r1+(r2-r1)*h);}
 static inline f seg(V p,V a,V b,f&h){V ba=b-a,pa=p-a;h=dot(pa,ba)/dot(ba,ba);return len(pa-ba*cl(h));}
-enum{SKIN=1,JER,GRN,NAVY,HAIR,LENS,HELM,DARK,TIRE,FRAME,SHOE,SOLE,LINE,METAL,GROUND,PALE,LIP};
+enum{SKIN=1,JER,GRN,NAVY,HAIR,LENS,HELM,DARK,TIRE,FRAME,SHOE,SOLE,LINE,METAL,GROUND,PALE,LIP,ROSE,SHADE,BLUSH,IRIS,WHITE};
 struct H{f d;int m;}; static inline void u(H&h,f d,int m){if(d<h.d){h.d=d;h.m=m;}}
 struct St{f head,hand,foot,limb;bool out;}S;
 struct Leg{V hip,knee,ank,ped;}L[2]; struct Arm{V sh,el,wr;}A[2]; V HC,P0,P1,P2,P3; V BB{.41f,.27f,0};
@@ -29,23 +29,52 @@ void setup(){
   L[i].ank=L[i].ped+V{-.10f,.135f+(i?.02f:0.f),0};ik(L[i].hip,L[i].ank,.45f,.44f,1,L[i].knee);L[i].knee.z=s*.105f;
   A[i].sh={.595f,1.395f,s*.165f};A[i].wr={.925f,1.025f,s*.205f};ik(A[i].sh,A[i].wr,.29f,.27f,-1,A[i].el);A[i].el.z=s*.245f;}
 }
+thread_local bool noLens=false; bool GLS=true;
 f mapHead(V p,H&h){f hs=S.head;V q=(p-HC)*(1/hs);f c=cosf(.10f),s=sinf(.10f);q={q.x*c-q.y*s,q.x*s+q.y*c,q.z};f az=fabsf(q.z);V m{q.x,q.y,az};
  H k{9,0};
- f sk=ell(q,{0,0,0},{.105f,.115f,.092f});f hair=max(max(sk-.006f,q.x+.02f),-q.y-.055f);
- f fa=smin(sk,ell(q,{.028f,-.062f,0},{.076f,.066f,.066f}),.05f);
- fa=smin(fa,cone(q,{.098f,.002f,0},{.121f,-.032f,0},.010f,.0175f),.018f);
- fa=smin(fa,ell(m,{-.008f,-.022f,.092f},{.019f,.028f,.013f}),.008f);
- int fm=SKIN;{f y0=-.078f+az*az*9.f;if(q.x>.05f&&az<.034f&&fabsf(q.y-y0)<.0042f)fm=LIP;}
- u(k,fa,fm);u(k,hair,HAIR);
+ f sk=ell(q,{-.004f,.004f,0},{.103f,.113f,.090f});
+ // mandibula, menton y pomulos
+ f fa=smin(sk,ell(q,{.036f,-.050f,0},{.066f,.062f,.066f}),.045f);
+ fa=smin(fa,cone(m,{-.008f,-.058f,.064f},{.062f,-.106f,.022f},.021f,.021f),.030f);
+ fa=smin(fa,ell(q,{.082f,-.108f,0},{.025f,.021f,.029f}),.022f);
+ fa=smin(fa,ell(m,{.062f,-.034f,.050f},{.032f,.020f,.026f}),.022f);
+ fa=smin(fa,cone(m,{.088f,.030f,.014f},{.070f,.026f,.060f},.014f,.012f),.020f);
+ // cuencas
+ fa=smax(fa,-ell(m,{.112f,.000f,.037f},{.026f,.022f,.026f}),.018f);
+ // nariz
+ f no=cone(q,{.097f,.014f,0},{.123f,-.031f,0},.0080f,.0132f);no=smin(no,ell(m,{.108f,-.037f,.0122f},{.0135f,.0100f,.0095f}),.010f);
+ f hol=ell(m,{.114f,-.0462f,.0082f},{.0055f,.0036f,.0040f});fa=smin(fa,no,.013f);
+ // boca: sonrisa hundida, labio inferior
+ f my=-.0715f+az*az*8.f+q.z*.05f;f mw=az-.037f;
+ fa=smin(fa,ell(q,{.093f,-.0830f,0},{.013f,.0075f,.020f}),.012f);
+ fa=smin(fa,ell(q,{.099f,-.0640f,0},{.010f,.0065f,.022f}),.012f);
+ f gr=max(max(fabsf(q.y-my)-.0026f*(1-.5f*az/.037f),mw),.05f-q.x);
+ int fm=SKIN;if(q.x>.05f){if(gr<.0006f)fm=LIP;else if(az<.027f&&q.y<my&&q.y>my-.0125f*(1-az*az/(.027f*.027f)))fm=ROSE;}
+ if(hol<.001f)fm=LIP;fa=smax(fa,-(gr+.001f),.004f);
+ // hoyuelo
+ {f dz=az-.041f,dy=q.y+.058f;if(q.x>.05f&&fabsf(sqrtf(dz*dz+dy*dy)-.011f)<.0011f&&dz>.004f)fm=SHADE;}
+ {f dz=(az-.055f)/.017f,dy=(q.y+.036f)/.012f;(void)dz;(void)dy;}
+ // oreja
+ f er=ell(m,{-.012f,-.018f,.094f},{.0195f,.030f,.012f});f co=ell(m,{-.007f,-.015f,.106f},{.0105f,.018f,.009f});er=smax(er,-co,.006f);if(co<.003f&&er<fa)fm=SHADE;fa=smin(fa,er,.007f);
+ u(k,fa,fm);
+ // pelo: nuca y patilla
+ f hl=max(-q.y-.062f+.35f*max(0.f,q.x+.09f),q.x+.030f);f pat=max(fabsf(q.x-.014f)-.009f,max(-.030f-q.y,q.y-.05f));hl=min(hl,max(q.x-.024f,-.012f-q.y));f top=.052f+.12f*max(0.f,q.x)-q.y;f hair=smax(sk-.0065f,min(min(hl,pat),top),.004f);u(k,hair,HAIR);
+ // ojos
+ {V ec{.071f,.001f,.0365f};V e=m-ec;f R=.0265f;f r=len(e);f d=r-R;V n=e*(1/r);f zc=(q.z>0?1.f:-1.f)*.04f;V look=norm(V{1,-.02f,.10f});f a1=acosf(cl(dot(n,look),-1,1));
+  int em=PALE;if(a1<.17f)em=DARK;else if(a1<.36f)em=IRIS;else if(a1<.41f)em=DARK;V hi=norm(V{1,.20f,.10f+(q.z>0?-.14f:.14f)});if(dot(n,hi)>.9958f)em=WHITE;u(k,d,em);
+  f lid=r-R-.0032f;f up=(.0095f-.22f*fabsf(e.z)*fabsf(e.z)/.0265f)-e.y;f lu=smax(lid,up,.002f);u(k,lu,up>-.0030f?DARK:SKIN);f lo=e.y+.0135f;u(k,smax(lid,lo,.002f),SKIN);(void)zc;}
+ // cejas
+ u(k,min(cone(m,{.1020f,.0365f,.019f},{.0965f,.0405f,.042f},.0050f,.0052f),cone(m,{.0965f,.0405f,.042f},{.076f,.0310f,.066f},.0052f,.0024f)),HAIR);
  // casco
- f he=ell(q,{-.016f,.034f,0},{.139f,.112f,.114f});f cut=(.026f+.17f*q.x)-q.y;he=smax(he,cut*.98f,.012f);int hm=HELM;
+ f he=ell(q,{-.016f,.036f,0},{.139f,.112f,.114f});f cut=(.030f+.19f*q.x)-q.y;he=smax(he,cut*.98f,.012f);he=max(he,-(sk-.004f));int hm=HELM;
  f g=9;for(f z:{.031f,.068f}){g=min(g,ell(m,{.055f,.125f-z*.35f,z},{.062f,.040f,.0115f}));g=min(g,ell(m,{-.105f,.095f-z*.4f,z*.92f},{.075f,.050f,.0115f}));}
  g=min(g,ell(m,{-.03f,.070f,.112f},{.05f,.014f,.025f}));
  f h2=smax(he,-g,.006f);if(g<.006f)hm=DARK;else if(az<.0145f)hm=GRN;else if(cut>-.012f)hm=NAVY;u(k,h2,hm);
- // gafas
- f gl=fabsf(ell(q,{.004f,.0f,0},{.119f,.13f,.105f}))-.003f;f w=max(max(q.y-.030f,-.026f-q.y+ (az<.02f?(.02f-az)*.9f:0.f)),.028f-q.x);gl=smax(gl,w,.006f);u(k,gl,q.y>.021f?DARK:LENS);
- u(k,cone(m,{.035f,.018f,.1005f},{-.03f,.012f,.099f},.005f,.004f),DARK);
- u(k,cone(m,{.022f,.02f,.099f},{.036f,-.105f,.045f},.0038f,.0038f),DARK);
+ if(GLS){
+ f gl=fabsf(ell(q,{.006f,.0f,0},{.128f,.14f,.105f}))-.0028f;f w=max(max(q.y-.027f,-.029f-q.y+(az<.024f?(.024f-az)*1.1f:0.f)+(az>.06f?(az-.06f)*.5f:0.f)),.024f-q.x);gl=smax(gl,w,.006f);
+ bool fr=q.y>.0205f;if(!(noLens&&!fr))u(k,gl,fr?DARK:LENS);
+ u(k,cone(m,{.030f,.018f,.1025f},{-.03f,.012f,.099f},.005f,.004f),DARK);}
+ u(k,cone(m,{.020f,.03f,.095f},{.022f,-.050f,.0905f},.0036f,.0036f),DARK);u(k,cone(m,{.022f,-.050f,.0905f},{.026f,-.084f,.0800f},.0036f,.0036f),DARK);u(k,cone(m,{.026f,-.084f,.0800f},{.036f,-.116f,.052f},.0036f,.0036f),DARK);u(k,cone(m,{.036f,-.116f,.052f},{.046f,-.133f,0},.0036f,.0042f),DARK);
  if(k.d*hs<h.d){h.d=k.d*hs*.55f;h.m=k.m;}
  return 0;}
 static f torso(V p){f zz=1/1.38f;V q{p.x,p.y,p.z*zz};f d=cone(q,P0,P1,.102f,.092f);d=smin(d,cone(q,P1,P2,.092f,.112f),.06f);d=smin(d,cone(q,P2,P3,.112f,.088f),.06f);d*=.86f;
@@ -116,18 +145,19 @@ H map(V p){H h{9,0};
  u(h,p.y+.0005f,GROUND);
  return h;}
 V nrm(V p){f e=.0009f;V k1{1,-1,-1},k2{-1,-1,1},k3{-1,1,-1},k4{1,1,1};return norm(k1*map(p+k1*e).d+k2*map(p+k2*e).d+k3*map(p+k3*e).d+k4*map(p+k4*e).d);}
-V col(int m){switch(m){case SKIN:return{.93f,.68f,.51f};case JER:case HELM:case FRAME:return{.05f,.66f,.89f};case GRN:return{.22f,.85f,.45f};case NAVY:return{.10f,.16f,.29f};case HAIR:return{.28f,.17f,.11f};case LENS:return{.98f,.42f,.20f};case DARK:return{.10f,.12f,.17f};case TIRE:return{.13f,.14f,.18f};case SHOE:return{.95f,.97f,1};case SOLE:return{.16f,.20f,.30f};case LINE:return{.02f,.44f,.66f};case METAL:return{.62f,.68f,.76f};case PALE:return{.93f,.96f,.98f};case LIP:return{.55f,.22f,.20f};}return{.5f,.5f,.5f};}
-int main(int c,char**v){string st=v[1],vw=v[2];int W=atoi(v[3]),Hh=atoi(v[4]);bool gray=c>6;
+V col(int m){switch(m){case SKIN:return{.93f,.68f,.51f};case JER:case HELM:case FRAME:return{.05f,.66f,.89f};case GRN:return{.22f,.85f,.45f};case NAVY:return{.10f,.16f,.29f};case HAIR:return{.28f,.17f,.11f};case LENS:return{.98f,.42f,.20f};case DARK:return{.10f,.12f,.17f};case TIRE:return{.13f,.14f,.18f};case SHOE:return{.95f,.97f,1};case SOLE:return{.16f,.20f,.30f};case LINE:return{.02f,.44f,.66f};case METAL:return{.62f,.68f,.76f};case PALE:return{.93f,.96f,.98f};case LIP:return{.42f,.15f,.14f};case ROSE:return{.86f,.50f,.42f};case SHADE:return{.80f,.52f,.38f};case BLUSH:return{.95f,.62f,.47f};case IRIS:return{.22f,.48f,.62f};case WHITE:return{1.1f,1.1f,1.1f};}return{.5f,.5f,.5f};}
+int main(int c,char**v){string st=v[1],vw=v[2];int W=atoi(v[3]),Hh=atoi(v[4]);bool gray=false;if(c>6)GLS=false;
  S=st=="A"?St{1.22f,1.10f,1.06f,1.04f,false}:St{1.62f,1.42f,1.28f,1.0f,true};setup();
  V ta,ro;f fov;if(vw=="side"){ta={.50f,.90f,0};ro={.50f,1.0f,6};fov=.158f;}else if(vw=="back"){ta={.42f,.84f,0};ro={-4.7f,1.9f,.62f};fov=.205f;}else{ta={.53f,.84f,0};ro={4.2f,1.45f,3.3f};fov=.205f;}
+ if(vw[0]=='f'&&vw!="front"){ta=HC+V{.0f,-.005f,0};f a=vw[1]=='1'?.10f:vw[1]=='3'?.72f:1.5708f;ro=ta+V{cosf(a)*4,.12f,sinf(a)*4};fov=.052f;}
  if(st=="B")ta.y+=.05f,fov*=1.05f;
- V fw=norm(ta-ro),rt=norm(cross(fw,{0,1,0})),up=cross(rt,fw);vector<f>B(W*Hh*4),N(W*Hh*5);V Ld=norm(V{-.35f,.95f,.75f});if(vw=="front")Ld=norm(V{.6f,.95f,.55f});if(vw=="back")Ld=norm(V{-.75f,1.1f,.45f});
+ V fw=norm(ta-ro),rt=norm(cross(fw,{0,1,0})),up=cross(rt,fw);vector<f>B(W*Hh*4),N(W*Hh*5);V Ld=norm(V{-.35f,.95f,.75f});if(vw=="front"||vw=="f1"||vw=="f3")Ld=norm(V{.6f,.95f,.55f});if(vw=="back")Ld=norm(V{-.75f,1.1f,.45f});
  atomic<int>ry{0};vector<thread>T;for(int t=0;t<(int)thread::hardware_concurrency();t++)T.emplace_back([&]{int y;while((y=ry++)<Hh)for(int x=0;x<W;x++){f uu=(2*(x+.5f)-W)/Hh*fov,vv=-(2*(y+.5f)-Hh)/(f)Hh*fov;V rd=norm(fw+rt*uu+up*vv);f d=2.5f;H h;bool hit=false;for(int i=0;i<160&&d<12;i++){h=map(ro+rd*d);if(h.d<.0004f){hit=true;break;}d+=h.d*.9f;}
   f*o=&B[(y*W+x)*4],*n=&N[(y*W+x)*5];n[3]=99;n[4]=0;if(!hit)continue;V p=ro+rd*d;f sh=1;{f k=.012f;for(int i=0;i<60&&k<2.2f;i++){H q=map(p+Ld*k);f r=q.d;if(q.m)sh=min(sh,14*r/k);if(sh<.01f)break;k+=cl(r,.008f,.1f);}sh=cl(sh);}
   if(h.m==GROUND){f ao=1;o[3]=cl(.42f*(1-sh)+.30f*(1-cl(ao)));o[0]=.05f;o[1]=.08f;o[2]=.16f;continue;}
-  V nn=nrm(p);f ao=1;for(int i=1;i<=5;i++){f e=.022f*i;ao-=max(0.f,e-map(p+nn*e).d)*2.6f/i;}ao=cl(ao,.25f,1);
-  f df=dot(nn,Ld)*.5f+.5f;f li=min(df,.32f+.68f*sh);f tone;if(S.out)tone=.60f+.24f*ss(.40f,.44f,li)+.16f*ss(.70f,.74f,li);else tone=.56f+.26f*ss(.30f,.58f,li)+.20f*ss(.58f,.92f,li);tone*=.72f+.28f*ao;if(h.m==SKIN)tone=.30f+.70f*tone;
-  V C=gray?V{.72f,.74f,.78f}:col(h.m);V sc{.80f,.86f,1.10f};if(h.m==SKIN)sc={1.02f,.88f,.86f};f w=cl((1-tone)*1.5f);C=C*tone*mix({1,1,1},sc,w);
+  V nn=nrm(p);V thru{0,0,0};bool ln=h.m==LENS;if(ln){noLens=true;f d2=d;H g;bool ok=false;for(int i=0;i<160&&d2<12;i++){g=map(ro+rd*d2);if(g.d<.0004f){ok=true;break;}d2+=g.d*.9f;}if(ok){V p2=ro+rd*d2;V n2=nrm(p2);thru=col(g.m)*(.70f+.30f*ss(.3f,.8f,dot(n2,Ld)*.5f+.5f));}noLens=false;}f ao=1;for(int i=1;i<=5;i++){f e=.022f*i;ao-=max(0.f,e-map(p+nn*e).d)*2.6f/i;}ao=cl(ao,.25f,1);
+  f df=dot(nn,Ld)*.5f+.5f;f li=min(df,.32f+.68f*sh);f tone;if(S.out)tone=.60f+.24f*ss(.40f,.44f,li)+.16f*ss(.70f,.74f,li);else tone=.56f+.26f*ss(.30f,.58f,li)+.20f*ss(.58f,.92f,li);tone*=.72f+.28f*ao;bool sk=h.m==SKIN||h.m==ROSE||h.m==SHADE||h.m==BLUSH;if(sk||h.m==PALE&&p.y>1.3f)tone=.30f+.70f*tone;
+  V C=gray?V{.72f,.74f,.78f}:col(h.m);if(ln&&!gray)C=mix(C,thru*V{1.0f,.74f,.56f},.70f);V sc{.80f,.86f,1.10f};if(sk)sc={1.02f,.88f,.86f};f w=cl((1-tone)*1.5f);C=C*tone*mix({1,1,1},sc,w);
   f fr=powf(1-cl(-dot(nn,rd)),3.f)*(nn.y*.5f+.5f);C=C+V{.55f,.75f,.95f}*(fr*(S.out?.10f:.22f));
   if(!gray){V hv=norm(Ld-rd);f sp=powf(cl(dot(nn,hv)),h.m==LENS?60.f:40.f);f ks=(h.m==LENS)?.7f:(h.m==HELM||h.m==FRAME)?.35f:(h.m==SHOE||h.m==PALE)?.1f:(h.m==DARK||h.m==METAL||h.m==TIRE)?.18f:.03f;if(S.out)sp=ss(.45f,.55f,sp);C=C+V{1,1,1}*(sp*ks*sh);}
   o[0]=C.x;o[1]=C.y;o[2]=C.z;o[3]=1;n[0]=nn.x;n[1]=nn.y;n[2]=nn.z;n[3]=d;n[4]=h.m;}});for(auto&t:T)t.join();
