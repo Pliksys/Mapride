@@ -13,7 +13,8 @@ name: MapRide 3D (iOS)
 # Pasos (`.github/mapride-3d.json` o a mano):
 #   compilar   Mac: compila sin firmar y guarda el resultado en la prerelease privada `app-…`.
 #   registrar  Linux: da de alta el identificador en Apple y mira si existe la app.
-#   enviar     Mac: firma lo ya compilado y lo sube a TestFlight (no vuelve a compilar).
+#   enviar     Mac: firma lo ya compilado con un certificado de usar y tirar (`ci/firmar.sh` del
+#              repo privado) y lo sube a TestFlight. No vuelve a compilar.
 #
 # Secretos: MAPRIDE_3D_TOKEN (token de GitHub solo para Pliksys/mapride-3d, permiso Contents de
 # lectura y escritura) y ASC_API_KEY_P8 (el de iOS TestFlight; solo en registrar y enviar).
@@ -167,7 +168,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node ci/apple.mjs
+      - run: node ci/apple.mjs registrar
         env:
           ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
 
@@ -214,18 +215,20 @@ jobs:
           done
           echo "Build $N" >> "$GITHUB_STEP_SUMMARY"
       - name: Firmar
+        env:
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
         run: |
-          cd "$RUNNER_TEMP"
-          sed "s/__EQUIPO__/$TEAM_ID/" "$GITHUB_WORKSPACE/ci/exportar.plist" > exportar.plist
-          xcodebuild -exportArchive -archivePath app.xcarchive -exportPath salida \
-            -exportOptionsPlist exportar.plist -allowProvisioningUpdates \
-            -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_"$ASC_KEY_ID".p8 \
-            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
-          ls -lh salida/*.ipa | tee -a "$GITHUB_STEP_SUMMARY"
+          bash ci/firmar.sh "$RUNNER_TEMP"
+          ls -lh "$RUNNER_TEMP"/salida/*.ipa | awk '{print "IPA: " $5}' | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Enviar a TestFlight
         run: |
           xcrun altool --upload-app -t ios -f "$RUNNER_TEMP"/salida/*.ipa \
             --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
-      - name: Borrar la clave
+      - name: Borrar el certificado de usar y tirar y las claves
         if: always()
-        run: rm -rf ~/.appstoreconnect
+        env:
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+        run: |
+          node ci/apple.mjs limpiar "$RUNNER_TEMP/firma" || R=1
+          rm -rf ~/.appstoreconnect "$RUNNER_TEMP/firma"
+          exit ${R:-0}
