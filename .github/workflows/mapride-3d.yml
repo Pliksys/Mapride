@@ -174,7 +174,8 @@ jobs:
   enviar:
     needs: plan
     if: needs.plan.outputs.paso == 'enviar'
-    runs-on: macos-latest
+    # Solo firma y sube: vale un Mac Intel, con menos cola que los arm64.
+    runs-on: macos-15-intel
     timeout-minutes: 30
     env:
       GH_TOKEN: ${{ secrets.MAPRIDE_3D_TOKEN }}
