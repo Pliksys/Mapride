@@ -1,0 +1,6 @@
+*.raw
+*.f32
+*.cam
+*.z
+mapa
+__pycache__/
