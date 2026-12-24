@@ -1,0 +1,230 @@
+name: MapRide 3D (iOS)
+
+# Compila para iPhone el Mundo 3D (Unity) y lo envía a TestFlight como app de prueba aparte.
+#
+# El proyecto está en el repo privado Pliksys/mapride-3d; aquí solo se usa el Mac, que en un repo
+# público es gratis. **El registro de este flujo es público**: no volcar en él código del proyecto
+# ni guardar artefactos aquí (la exportación lleva librerías de Unity que no se pueden publicar).
+# Lo compilado se guarda en una prerelease del repo privado.
+#
+# La exportación de Xcode (`xcode-ios.tar.gz`, carpeta `ios/`) va troceada en la rama
+# `xcode-<versión>-<n>` del repo privado: no hacen falta Unity ni su licencia.
+#
+# Pasos (`.github/mapride-3d.json` o a mano):
+#   compilar   Mac: compila sin firmar y guarda el resultado en la prerelease privada `app-…`.
+#   registrar  Linux: da de alta el identificador en Apple y mira si existe la app.
+#   enviar     Mac: firma lo ya compilado y lo sube a TestFlight (no vuelve a compilar).
+#
+# Secretos: MAPRIDE_3D_TOKEN (token de GitHub solo para Pliksys/mapride-3d, permiso Contents de
+# lectura y escritura) y ASC_API_KEY_P8 (el de iOS TestFlight; solo en registrar y enviar).
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/mapride-3d.json']
+  workflow_dispatch:
+    inputs:
+      paso:
+        type: choice
+        options: [compilar, registrar, enviar]
+        default: compilar
+      exportacion:
+        description: 'Rama con la exportación (xcode-0.1.0-1)'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mapride-3d
+  cancel-in-progress: false
+
+env:
+  REPO_3D: Pliksys/mapride-3d
+  # Rama del repo privado con los guiones de `ci/`.
+  GUIONES: claude/project-thread-eky3m1
+  # Identificadores, no son secretos (los mismos que usa MapRide).
+  BUNDLE_ID: com.pliksys.mapride3d
+  TEAM_ID: W2N7FJ937J
+  ASC_KEY_ID: ${{ vars.ASC_KEY_ID || '6T27WJH4MW' }}
+  ASC_ISSUER_ID: ${{ vars.ASC_ISSUER_ID || '684db48a-fd30-474f-83b9-db588dd2ea6b' }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      paso: ${{ steps.plan.outputs.paso }}
+      exportacion: ${{ steps.plan.outputs.exportacion }}
+      app: ${{ steps.plan.outputs.app }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          PASO: ${{ inputs.paso }}
+          EXPORTACION: ${{ inputs.exportacion }}
+          GH_TOKEN: ${{ secrets.MAPRIDE_3D_TOKEN }}
+        run: |
+          PASO=${PASO:-$(jq -r .paso .github/mapride-3d.json)}
+          EXPORTACION=${EXPORTACION:-$(jq -r .exportacion .github/mapride-3d.json)}
+          case "$PASO" in compilar|registrar|enviar) ;; *) echo "::error::Paso desconocido: $PASO"; exit 1 ;; esac
+          [[ "$EXPORTACION" =~ ^xcode-[0-9]+\.[0-9]+\.[0-9]+-[0-9]+$ ]] || { echo "::error::Etiqueta no válida"; exit 1; }
+          APP="app-${EXPORTACION#xcode-}"
+          [ -n "$GH_TOKEN" ] || { echo "::error::Falta el secreto MAPRIDE_3D_TOKEN"; exit 1; }
+          # Antes de encender un Mac, que exista lo que necesita.
+          case "$PASO" in
+            compilar) gh api "repos/$REPO_3D/git/ref/heads/$EXPORTACION" --silent ;;
+            enviar) gh release view "$APP" -R "$REPO_3D" --json assets --jq '.assets[].name' | grep -qx app-sin-firmar.tar.gz ;;
+          esac || { echo "::error::Falta lo que necesita el paso $PASO ($EXPORTACION)"; exit 1; }
+          echo "paso=$PASO" >> "$GITHUB_OUTPUT"
+          echo "exportacion=$EXPORTACION" >> "$GITHUB_OUTPUT"
+          echo "app=$APP" >> "$GITHUB_OUTPUT"
+          echo "### $PASO · $EXPORTACION" >> "$GITHUB_STEP_SUMMARY"
+
+  compilar:
+    needs: plan
+    if: needs.plan.outputs.paso == 'compilar'
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ secrets.MAPRIDE_3D_TOKEN }}
+      APP_TAG: ${{ needs.plan.outputs.app }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.REPO_3D }}
+          token: ${{ secrets.MAPRIDE_3D_TOKEN }}
+          ref: ${{ env.GUIONES }}
+          sparse-checkout: ci
+          persist-credentials: false
+      - name: Elegir la versión de Xcode más reciente del Mac
+        run: |
+          XC=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -v -i beta | sort -V | tail -1)
+          if [ -n "$XC" ]; then sudo xcode-select -s "$XC/Contents/Developer"; fi
+          xcodebuild -version
+          df -h / | tail -1
+      - name: Bajar la exportación de Unity
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.REPO_3D }}
+          token: ${{ secrets.MAPRIDE_3D_TOKEN }}
+          persist-credentials: false
+          ref: refs/heads/${{ needs.plan.outputs.exportacion }}
+          path: exportacion
+      - name: Unir los trozos y descomprimir
+        run: |
+          cd exportacion
+          cat parte-* > xcode-ios.tar.gz
+          shasum -a 256 -c SHA256SUMS
+          tar -xzf xcode-ios.tar.gz -C "$RUNNER_TEMP"
+          rm -rf parte-* xcode-ios.tar.gz .git
+          ls "$RUNNER_TEMP/ios"
+      - name: Preparar lo exportado en Windows
+        run: python3 ci/permisos.py "$RUNNER_TEMP/ios"
+      - name: Compilar sin firmar
+        run: |
+          set -o pipefail
+          cd "$RUNNER_TEMP"
+          xcodebuild archive \
+            -project ios/Unity-iPhone.xcodeproj -scheme Unity-iPhone -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath app.xcarchive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= \
+            > xcodebuild.log 2>&1 || {
+              grep -n -E "error:|fatal|FAILED|Permission denied|command not found" xcodebuild.log | tail -60
+              echo ---; tail -40 xcodebuild.log; exit 1; }
+          tail -3 xcodebuild.log
+      - name: Revisar y guardar
+        run: |
+          cd "$RUNNER_TEMP"
+          APP=$(ls -d app.xcarchive/Products/Applications/*.app)
+          P="$APP/Info.plist"
+          for K in CFBundleIdentifier CFBundleShortVersionString CFBundleVersion MinimumOSVersion DTSDKName; do
+            echo "$K: $(/usr/libexec/PlistBuddy -c "Print :$K" "$P")"
+          done | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Tamaño sin comprimir: $(du -sh "$APP" | cut -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
+          ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$P")
+          [ "$ID" = "$BUNDLE_ID" ] || { echo "::error::Identificador inesperado: $ID"; exit 1; }
+          tar -czf app-sin-firmar.tar.gz app.xcarchive
+          ls -lh app-sin-firmar.tar.gz
+          gh release view "$APP_TAG" -R "$REPO_3D" >/dev/null 2>&1 || \
+            gh release create "$APP_TAG" -R "$REPO_3D" --prerelease --target main \
+              --title "App sin firmar $APP_TAG" --notes "La genera el flujo iOS; no se puede instalar tal cual."
+          gh release upload "$APP_TAG" app-sin-firmar.tar.gz -R "$REPO_3D" --clobber
+
+  registrar:
+    needs: plan
+    if: needs.plan.outputs.paso == 'registrar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.REPO_3D }}
+          token: ${{ secrets.MAPRIDE_3D_TOKEN }}
+          ref: ${{ env.GUIONES }}
+          sparse-checkout: ci
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node ci/apple.mjs
+        env:
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+
+  enviar:
+    needs: plan
+    if: needs.plan.outputs.paso == 'enviar'
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ secrets.MAPRIDE_3D_TOKEN }}
+      APP_TAG: ${{ needs.plan.outputs.app }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.REPO_3D }}
+          token: ${{ secrets.MAPRIDE_3D_TOKEN }}
+          ref: ${{ env.GUIONES }}
+          sparse-checkout: ci
+          persist-credentials: false
+      - name: Clave de App Store Connect
+        env:
+          ASC_P8: ${{ secrets.ASC_API_KEY_P8 }}
+        run: |
+          [ -n "$ASC_P8" ] || { echo "::error::Falta el secreto ASC_API_KEY_P8"; exit 1; }
+          mkdir -p ~/.appstoreconnect/private_keys
+          umask 077
+          printf '%s\n' "$ASC_P8" > ~/.appstoreconnect/private_keys/AuthKey_"$ASC_KEY_ID".p8
+      - name: Elegir la versión de Xcode más reciente del Mac
+        run: |
+          XC=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -v -i beta | sort -V | tail -1)
+          if [ -n "$XC" ]; then sudo xcode-select -s "$XC/Contents/Developer"; fi
+          xcodebuild -version
+      - name: Bajar la app compilada y ponerle número de build
+        run: |
+          cd "$RUNNER_TEMP"
+          gh release download "$APP_TAG" -R "$REPO_3D" -p app-sin-firmar.tar.gz
+          tar -xzf app-sin-firmar.tar.gz && rm app-sin-firmar.tar.gz
+          N="$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $N" app.xcarchive/Products/Applications/*.app/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :ApplicationProperties:CFBundleVersion $N" app.xcarchive/Info.plist
+          for F in app.xcarchive/Products/Applications/*.app/Frameworks/*.framework/Info.plist; do
+            [ -f "$F" ] && /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $N" "$F"
+          done
+          echo "Build $N" >> "$GITHUB_STEP_SUMMARY"
+      - name: Firmar
+        run: |
+          cd "$RUNNER_TEMP"
+          sed "s/__EQUIPO__/$TEAM_ID/" "$GITHUB_WORKSPACE/ci/exportar.plist" > exportar.plist
+          xcodebuild -exportArchive -archivePath app.xcarchive -exportPath salida \
+            -exportOptionsPlist exportar.plist -allowProvisioningUpdates \
+            -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_"$ASC_KEY_ID".p8 \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          ls -lh salida/*.ipa | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Enviar a TestFlight
+        run: |
+          xcrun altool --upload-app -t ios -f "$RUNNER_TEMP"/salida/*.ipa \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+      - name: Borrar la clave
+        if: always()
+        run: rm -rf ~/.appstoreconnect
