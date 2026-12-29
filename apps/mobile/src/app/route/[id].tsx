@@ -104,6 +104,9 @@ export default function RouteDetailScreen() {
             <Text style={styles.hint}>
               Rodillo: {devices.saved.trainer.name}
               {trainerReady ? ' (conectado)' : ' (no conectado: se esperará a que conecte)'}
+              {devices.saved.power
+                ? ` · Pedales: ${devices.saved.power.name}${devices.status.power === 'connected' ? '' : ' (no conectados)'}`
+                : ''}
               {' · '}Pulso: {hrReady ? devices.saved.hr!.name : devices.saved.hr ? `${devices.saved.hr.name} (no conectado)` : '—'}
             </Text>
             <Button

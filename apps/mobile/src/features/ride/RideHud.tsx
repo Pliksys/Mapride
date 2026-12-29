@@ -115,6 +115,7 @@ export const DataPanel = memo(function DataPanel({
   fields,
   onAvg,
   onEdit,
+  fromPedals,
   compact,
 }: {
   s: RideSnapshot;
@@ -125,6 +126,8 @@ export const DataPanel = memo(function DataPanel({
   fields: RideField[];
   onAvg(v: 3 | 10): void;
   onEdit(): void;
+  /** La potencia sale de los pedales, no del rodillo. */
+  fromPedals?: boolean;
   compact?: boolean;
 }) {
   const zones = useMemo(() => powerZones(ftpW), [ftpW]);
@@ -133,7 +136,7 @@ export const DataPanel = memo(function DataPanel({
     <View style={[compact ? styles.dataCompact : [hud.card, styles.data], { width: compact ? 218 : 300 }]}>
       <View style={styles.rowBetween}>
         <View>
-          <Text style={[hud.lbl, compact && hud.lblCompact]}>Potencia</Text>
+          <Text style={[hud.lbl, compact && hud.lblCompact]}>{fromPedals ? 'Potencia · pedales' : 'Potencia'}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
             <Text style={[styles.power, compact && { fontSize: 32 }]}>
               {s.powerW != null ? s.powerW : dash}

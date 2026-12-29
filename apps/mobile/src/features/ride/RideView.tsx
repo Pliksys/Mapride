@@ -448,6 +448,11 @@ export function RideView({ route, useSimulator, workout = null, mapless = false,
             se conecta solo.
           </Text>
         ) : null}
+        {session.trainer.powerSource === 'pedalsLost' ? (
+          <Text style={[styles.warning, compact && styles.warningCompact]} numberOfLines={1}>
+            Sin señal de los pedales: potencia del rodillo
+          </Text>
+        ) : null}
         {session.trainer.source === 'simulator' ? (
           <Text style={[styles.simBadge, compact && { fontSize: 9 }]}>
             MODO SIMULADOR · los vatios son inventados
@@ -560,7 +565,12 @@ export function RideView({ route, useSimulator, workout = null, mapless = false,
       {wk && workout ? (
         <>
           <View style={[styles.abs, { left: edge.left + 6, bottom: edge.bottom }]}>
-            <WorkoutPower s={s} targetW={wk.targetW} compact={compact} />
+            <WorkoutPower
+              s={s}
+              targetW={wk.targetW}
+              fromPedals={session.trainer.powerSource === 'pedals'}
+              compact={compact}
+            />
           </View>
           <View
             style={[
@@ -615,6 +625,7 @@ export function RideView({ route, useSimulator, workout = null, mapless = false,
               fields={settings.rideFields}
               onAvg={(v) => void useSettings.getState().update(db, { powerAvgS: v })}
               onEdit={() => setEditing(true)}
+              fromPedals={session.trainer.powerSource === 'pedals'}
               compact={compact}
             />
           )}

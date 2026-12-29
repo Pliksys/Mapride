@@ -48,6 +48,7 @@ export default function DevicesScreen() {
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.columns}>
         <DeviceCard role="trainer" title="Rodillo" />
+        <DeviceCard role="power" title="Pedales o potenciómetro" />
         <DeviceCard role="hr" title="Pulsómetro" />
       </View>
       <Text style={styles.hint}>
@@ -80,7 +81,8 @@ function DeviceCard({ role, title }: { role: DeviceRole; title: string }) {
   // Se escanea sin filtro: muchos rodillos no anuncian FTMS hasta conectar.
   const matchesRole = (p: Peripheral) => {
     const k = kindFromAdvertising(p);
-    return role === 'hr' ? k === 'hr' : k === 'ftms' || k === 'power';
+    if (role === 'hr') return k === 'hr';
+    return k === 'power' || (role === 'trainer' && k === 'ftms');
   };
   const compatible = found.filter(matchesRole);
   const others = found.filter((p) => !matchesRole(p) && (p.name || p.advertising?.localName));
@@ -137,7 +139,11 @@ function DeviceCard({ role, title }: { role: DeviceRole; title: string }) {
           </View>
         </>
       ) : (
-        <Text style={styles.dim}>Ninguno emparejado.</Text>
+        <Text style={styles.dim}>
+          {role === 'power'
+            ? 'Opcional. Con pedales, la potencia y la cadencia salen de ellos; el rodillo pone la resistencia.'
+            : 'Ninguno emparejado.'}
+        </Text>
       )}
 
       <View style={styles.actions}>
@@ -191,6 +197,8 @@ function FoundRow({ p, onPress }: { p: Peripheral; onPress(): void }) {
 function LiveValues({ role }: { role: DeviceRole }) {
   const now = Date.now();
   const r = sensorHub.readings(now);
+  const watts = role === 'power' ? sensorHub.get('pedalPower', now) : r.powerW;
+  const rpm = role === 'power' ? sensorHub.get('pedalCadence', now) : r.cadenceRpm;
   if (role === 'hr' && r.heartRateBpm == null) {
     const d = heartRateDiagnostics();
     const msg = !d?.lastPacketAt
@@ -207,10 +215,10 @@ function LiveValues({ role }: { role: DeviceRole }) {
       </View>
     );
   }
-  return role === 'trainer' ? (
+  return role !== 'hr' ? (
     <View style={styles.live}>
-      <Text style={[styles.liveValue, { color: colors.power }]}>{r.powerW ?? '—'} W</Text>
-      <Text style={styles.liveValue}>{r.cadenceRpm != null ? Math.round(r.cadenceRpm) : '—'} rpm</Text>
+      <Text style={[styles.liveValue, { color: colors.power }]}>{watts ?? '—'} W</Text>
+      <Text style={styles.liveValue}>{rpm != null ? Math.round(rpm) : '—'} rpm</Text>
     </View>
   ) : (
     <View style={styles.live}>
@@ -255,8 +263,8 @@ function TrainerTest() {
 
 const styles = StyleSheet.create({
   container: { padding: 16, gap: 12 },
-  columns: { flexDirection: 'row', gap: 16, alignItems: 'flex-start' },
-  card: { flex: 1, backgroundColor: colors.surface, borderRadius: 12, padding: 14, gap: 10 },
+  columns: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' },
+  card: { flexGrow: 1, flexShrink: 1, flexBasis: 260, backgroundColor: colors.surface, borderRadius: 12, padding: 14, gap: 10 },
   cardTitle: { color: colors.accent, fontWeight: '800', textTransform: 'uppercase', fontSize: 12 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   deviceName: { color: colors.text, fontSize: 17, fontWeight: '700' },

@@ -57,8 +57,10 @@ export interface TrainerLog {
   mode: 'sim' | 'erg' | null;
   /** Pendiente aceptada por el rodillo (fracción), en simulación. */
   grade?: number;
-  /** Vatios objetivo aceptados, en ERG. */
+  /** Vatios que aceptó el rodillo en ERG (ya corregidos con los pedales, si los hay). */
   targetW?: number;
+  /** Potencia que decía el rodillo, si la de la muestra es la de los pedales. */
+  powerW?: number;
   rejected: number;
 }
 

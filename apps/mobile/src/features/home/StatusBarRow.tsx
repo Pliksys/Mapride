@@ -4,7 +4,7 @@ import { Icon } from '../../components/Icon';
 import { useDevices } from '../../state/devices';
 import { colors } from '../../theme';
 
-/** Fila superior estilo Rouvy: FTP y estado de rodillo y pulso con puntos de color. */
+/** Fila superior estilo Rouvy: FTP y estado de rodillo, pedales y pulso con puntos de color. */
 export function StatusBarRow({ ftpW, wkg }: { ftpW: number; wkg: number }) {
   const { saved, status } = useDevices();
   const dot = (has: boolean, st: string) => (st === 'connected' ? colors.ok : has ? colors.power : colors.textDim);
@@ -21,6 +21,12 @@ export function StatusBarRow({ ftpW, wkg }: { ftpW: number; wkg: number }) {
           <Icon name="bike" size={20} color={colors.text} />
           <View style={[styles.dot, { backgroundColor: dot(!!saved.trainer, status.trainer) }]} />
         </View>
+        {saved.power ? (
+          <View style={styles.device}>
+            <Icon name="bolt" size={20} color={colors.text} />
+            <View style={[styles.dot, { backgroundColor: dot(true, status.power) }]} />
+          </View>
+        ) : null}
         <View style={styles.device}>
           <Icon name="heart" size={20} color={colors.text} />
           <View style={[styles.dot, { backgroundColor: dot(!!saved.hr, status.hr) }]} />

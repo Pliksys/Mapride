@@ -33,6 +33,8 @@ export interface AppSettings {
   trainerDifficultyPct: number;
   /** Aplicar las bajadas en el rodillo (si no, se envían como llano). */
   trainerApplyDescents: boolean;
+  /** Con pedales emparejados, corregir el ERG para que el objetivo lo den ellos. */
+  ergPowerMatch: boolean;
   /** Mostrar la potencia promediada a 3 s. */
   smoothPower: boolean;
   /** Empezar la sesión sola al pedalear (con rodillo real). */
@@ -138,6 +140,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   simDefaultPowerW: 180,
   trainerDifficultyPct: 50,
   trainerApplyDescents: true,
+  ergPowerMatch: true,
   smoothPower: true,
   autoStart: true,
   autoPauseSeconds: 10,

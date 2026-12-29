@@ -70,8 +70,8 @@ export default function HomeTab() {
   const lastRoute = routes.find((r) => r.id === activities[0]?.routeId) ?? null;
   const favorites = routes.filter((r) => r.favorite).length;
   const circuits = routes.filter((r) => r.category === 'circuitos').length;
-  const connected = (devices.status.trainer === 'connected' ? 1 : 0) + (devices.status.hr === 'connected' ? 1 : 0);
-  const paired = (devices.saved.trainer ? 1 : 0) + (devices.saved.hr ? 1 : 0);
+  const connected = Object.values(devices.status).filter((s) => s === 'connected').length;
+  const paired = Object.values(devices.saved).filter(Boolean).length;
   const highlights = routes.filter((r) => r.origin === 'builtin' && r.id !== featured?.id).slice(0, 8);
 
   const wkg = settings.riderMassKg > 0 ? settings.ftpW / settings.riderMassKg : 0;

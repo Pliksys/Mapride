@@ -4,6 +4,8 @@ import {
   AutoPauseController,
   DEFAULT_AUTO_PAUSE,
   effectiveGrade,
+  ErgPowerMatch,
+  PowerSourceSelector,
   ResistanceController,
   RideEngine,
   RollingAverage,
@@ -68,6 +70,10 @@ export interface TrainerStatus {
   trainerGrade: number;
   error: string | null;
   hrSource: 'sensor' | 'simulator' | 'none';
+  /** Potencia de los pedales, del rodillo porque no hay pedales, o del rodillo porque los emparejados no emiten. */
+  powerSource: 'pedals' | 'trainer' | 'pedalsLost';
+  /** Vatios pedidos al rodillo en ERG si los pedales los corrigen (si no, null). */
+  ergCommandW: number | null;
 }
 
 export interface RideSessionControls {
@@ -182,6 +188,8 @@ export function useRideSession(
     trainerGrade: 0,
     error: null,
     hrSource: 'simulator',
+    powerSource: 'trainer',
+    ergCommandW: null,
   }));
 
   // Valores que lee el bucle sin re-crearlo.
@@ -204,6 +212,9 @@ export function useRideSession(
     const smooth10 = new RollingAverage(10_000);
     // Cadencia "congelada" del rodillo al dejar de pedalear (p. ej. D500).
     const stale = new StaleCadenceFilter();
+    // Pedales: mandan sobre la potencia del rodillo y corrigen su ERG.
+    const selector = new PowerSourceSelector();
+    const match = new ErgPowerMatch();
 
     const id = setInterval(() => {
       const now = Date.now();
@@ -224,13 +235,19 @@ export function useRideSession(
       const waiting = !useSimulator && !device;
       let powerW: number | null;
       let cadenceRpm: number | null;
+      let trainerW: number | null = null;
+      let fromPedals = false;
+      let ergCommandW: number | null = null;
       if (waiting) {
         // Rodillo guardado pero no conectado: sin datos (no se avanza).
         powerW = null;
         cadenceRpm = null;
       } else if (device) {
         const raw = sensorHub.readings(now);
-        const r = stale.push(now, raw.powerW, raw.cadenceRpm);
+        const own = stale.push(now, raw.powerW, raw.cadenceRpm);
+        const r = selector.pick(sensorHub, own, now);
+        trainerW = own.powerW;
+        fromPedals = r.source === 'pedals';
         powerW = r.powerW;
         cadenceRpm = r.cadenceRpm;
       } else {
@@ -259,9 +276,17 @@ export function useRideSession(
         }
         const ctrl = controllerRef.current.ctrl;
         ctrl.setSettings(resistanceFromSettings(st));
-        if (wkTarget != null && device.capabilities.erg) ctrl.erg(wkTarget, now);
-        else if (!wk && m === 'erg' && device.capabilities.erg) ctrl.erg(erg, now);
-        else ctrl.simulate(engine.currentGrade(), now);
+        const ergW = !device.capabilities.erg ? null : wk ? wkTarget : m === 'erg' ? erg : null;
+        if (ergW == null) ctrl.simulate(engine.currentGrade(), now);
+        else if (!st.ergPowerMatch) ctrl.erg(ergW, now);
+        else {
+          const cmd = match.update(
+            { targetW: ergW, pedalW: fromPedals ? powerW : null, trainerW, cadenceRpm, riding },
+            dt,
+          );
+          if (fromPedals) ergCommandW = cmd;
+          ctrl.erg(cmd, now);
+        }
       }
 
       // --- Arranque / pausa / reanudación automáticos (sólo con rodillo real)
@@ -292,6 +317,7 @@ export function useRideSession(
               mode: applied.mode?.kind === 'simulation' ? 'sim' : applied.mode?.kind === 'erg' ? 'erg' : null,
               ...(applied.mode?.kind === 'simulation' ? { grade: Math.round(applied.mode.grade * 10000) / 10000 } : {}),
               ...(applied.mode?.kind === 'erg' ? { targetW: applied.mode.targetPowerW } : {}),
+              ...(fromPedals && trainerW != null ? { powerW: trainerW } : {}),
               rejected: applied.rejected,
             }
           : null,
@@ -369,6 +395,8 @@ export function useRideSession(
           trainerGrade: effectiveGrade(engine.currentGrade(), resistanceFromSettings(st)),
           error: controllerRef.current?.device === device ? (controllerRef.current?.ctrl.error() ?? null) : null,
           hrSource: sensorHr != null ? 'sensor' : simulatedHr != null ? 'simulator' : 'none',
+          powerSource: fromPedals ? 'pedals' : device && useDevices.getState().saved.power ? 'pedalsLost' : 'trainer',
+          ergCommandW,
         });
       }
     }, TICK_MS);
