@@ -4,10 +4,10 @@ import { useDevices } from '../state/devices';
 import { colors } from '../theme';
 import { Icon } from './Icon';
 
-/** Estado del rodillo y el pulsómetro; al tocar, abre Dispositivos. */
+/** Estado del rodillo, los pedales (si hay) y el pulsómetro; al tocar, abre Dispositivos. */
 export function DeviceChips() {
   const { saved, status } = useDevices();
-  const chip = (label: string, icon: 'bike' | 'heart', name: string | undefined, st: string) => {
+  const chip = (label: string, icon: 'bike' | 'bolt' | 'heart', name: string | undefined, st: string) => {
     const ok = st === 'connected';
     const color = ok ? colors.ok : name ? colors.power : colors.textDim;
     return (
@@ -22,6 +22,7 @@ export function DeviceChips() {
   return (
     <View style={styles.row}>
       {chip('Rodillo', 'bike', saved.trainer?.name, status.trainer)}
+      {saved.power ? chip('Pedales', 'bolt', saved.power.name, status.power) : null}
       {chip('Pulso', 'heart', saved.hr?.name, status.hr)}
     </View>
   );

@@ -112,7 +112,8 @@ Uso personal, no comercial. Android e iOS, en horizontal (tablet y móvil).
   **modo pendiente** (la resistencia sigue la ruta, con dificultad configurable y opción
   de ignorar las bajadas) y **modo ERG** (vatios fijos, ±5/±25 W desde la pantalla).
   Botones de prueba (ERG 100/200 W, pendiente 0/6 %) en *Dispositivos*.
-- **Potenciómetro** (Cycling Power) como fuente de sólo lectura, con cadencia por biela.
+- **Potenciómetro** (Cycling Power) como fuente de sólo lectura, con cadencia por biela. Junto
+  al rodillo (p. ej. pedales), da la potencia de la sesión y corrige el ERG ([docs/BLE.md](docs/BLE.md)).
 - **Pulsómetro** estándar (COROS, Garmin HRM 600…).
 - Sin rodillo emparejado/conectado, todo sigue funcionando con el simulador.
 - Potencia en pantalla promediada a 3 s (opcional); la física usa la instantánea.

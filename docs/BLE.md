@@ -24,6 +24,24 @@ decodificación de protocolos es TypeScript puro en `packages/core/src/devices/b
   Cw = ½·ρ·CdA. Opción de enviar las bajadas como llano.
 - Al terminar o salir de la sesión, el rodillo vuelve a pendiente 0.
 
+## Pedales además del rodillo
+
+Con un potenciómetro (Cycling Power) emparejado en *Dispositivos → Pedales o potenciómetro*:
+
+- **Potencia y cadencia salen de los pedales** (`PowerSourceSelector`, core) y son las que
+  se ven, se guardan y mueven al ciclista. El rodillo pone la resistencia. Si los pedales
+  dejan de emitir 3 s, se usa la potencia del rodillo y sale un aviso; se vuelve a ellos
+  tras 3 s estables.
+- **El ERG se corrige** (`ErgPowerMatch`, core; se puede quitar en Ajustes → Rodillo). El
+  rodillo frena según su propia medida: medido el 2026-12-23, un D500 a 150 W eran 175 W en
+  unos Assioma. Se espera 5 s a que la orden se asiente, se promedian 8 s de pedaleo y se
+  ajusta un factor sobre el objetivo (como mucho un 8 % cada vez, entre 0,70 y 1,15). No se
+  aprende en pausa, por debajo de 60 rpm ni si el rodillo no está dando lo pedido.
+- Si se pierden los pedales, la orden corregida se mantiene 15 s y luego vuelve al objetivo
+  tal cual. Lo aprendido se recupera al volver la señal.
+- En las muestras, `trainer.targetW` es lo pedido al rodillo y `trainer.powerW` lo que él
+  decía, para poder comparar los dos.
+
 ## Permisos (Android)
 
 - Android 12+: "Dispositivos cercanos" (`BLUETOOTH_SCAN` con `neverForLocation`, `BLUETOOTH_CONNECT`).

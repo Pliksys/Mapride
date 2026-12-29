@@ -13,6 +13,7 @@ import {
   SERVICE,
   type FitnessMachineFeatures,
   type PowerRange,
+  type SensorChannel,
   type SensorHub,
   type TrainerCapabilities,
   type TrainerControl,
@@ -158,7 +159,10 @@ export class FtmsTrainer implements TrainerControl {
   }
 }
 
-/** Medidor de potencia o rodillo sin FTMS: sólo lectura (Cycling Power Service). */
+/**
+ * Medidor de potencia o rodillo sin FTMS: sólo lectura (Cycling Power Service).
+ * Hace de rodillo o de pedales según los canales en los que escribe.
+ */
 export class PowerMeter implements TrainerControl {
   readonly kind = 'power' as const;
   readonly capabilities: TrainerCapabilities = { erg: false, simulation: false };
@@ -169,6 +173,7 @@ export class PowerMeter implements TrainerControl {
     readonly id: string,
     readonly name: string,
     private readonly hub: SensorHub,
+    channels: { power: SensorChannel; cadence: SensorChannel } = { power: 'power', cadence: 'cadence' },
   ) {
     this.connection = new DeviceConnection(id, [
       {
@@ -178,9 +183,9 @@ export class PowerMeter implements TrainerControl {
           try {
             const m = parseCyclingPowerMeasurement(b);
             const now = Date.now();
-            this.hub.set('power', Math.max(0, m.powerW), now);
+            this.hub.set(channels.power, Math.max(0, m.powerW), now);
             if (m.crankRevolutions !== undefined && m.crankEventTime !== undefined) {
-              this.hub.set('cadence', this.cadence.update(m.crankRevolutions, m.crankEventTime, now), now);
+              this.hub.set(channels.cadence, this.cadence.update(m.crankRevolutions, m.crankEventTime, now), now);
             }
           } catch {
             // ignorar

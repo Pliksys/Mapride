@@ -24,6 +24,15 @@ Run workflow**. Cada PR añade sus cambios en "Sin publicar".
 
 ## [Sin publicar]
 
+## 0.13.2 — 2026-12-29
+
+- **Potencia de los pedales:** en Dispositivos se puede emparejar un potenciómetro además del
+  rodillo. La potencia y la cadencia salen de los pedales y el rodillo pone la resistencia.
+  Si los pedales se desconectan, sale un aviso y se usa la potencia del rodillo.
+- **ERG corregido con los pedales:** si el rodillo lee menos (o más) que los pedales, MapRide
+  le pide otros vatios hasta que los pedales den el objetivo. Se ve en pantalla («rodillo a
+  129 W») y se puede quitar en Ajustes → Rodillo.
+
 ## 0.13.1 — 2026-12-23
 
 - **En los entrenos estructurados, las vueltas son los bloques:** ya no se cuentan la

@@ -139,10 +139,12 @@ export const WorkoutClock = memo(function WorkoutClock({
 export const WorkoutPower = memo(function WorkoutPower({
   s,
   targetW,
+  fromPedals,
   compact,
 }: {
   s: RideSnapshot;
   targetW: number | null;
+  fromPedals?: boolean;
   compact?: boolean;
 }) {
   const p = s.powerW;
@@ -153,6 +155,7 @@ export const WorkoutPower = memo(function WorkoutPower({
   const fmt1 = (v: number) => v.toFixed(1).replace('.', ',');
   return (
     <View style={{ width: compact ? 180 : 200 }}>
+      {fromPedals ? <Text style={[styles.lbl, shadow]}>PEDALES</Text> : null}
       <View style={styles.powerRow}>
         <Text style={[styles.power, compact && { fontSize: 34 }, shadow]}>{p ?? '—'}</Text>
         <Text style={[styles.powerOf, shadow]}>{targetW != null ? `/ ${targetW} W` : 'W'}</Text>
@@ -207,6 +210,9 @@ export const WorkoutControls = memo(function WorkoutControls({
         <Text style={styles.pillNum}>{Math.round(state.intensity * 100)} %</Text>
         <Mini label="+" onPress={() => onIntensity(0.05)} />
       </View>
+      {trainer.ergCommandW != null ? (
+        <Text style={[styles.command, shadow]}>rodillo a {trainer.ergCommandW} W</Text>
+      ) : null}
       <View style={styles.pill}>
         {real ? (
           <Pressable
@@ -272,6 +278,7 @@ export const WorkoutCountdown = memo(function WorkoutCountdown({
 });
 
 const styles = StyleSheet.create({
+  command: { color: colors.textDim, fontSize: 11, fontWeight: '700' },
   lbl: {
     color: 'rgba(244,242,255,0.7)',
     fontSize: 9,

@@ -7,7 +7,8 @@ import type { ConnectionStatus } from '../ble/connection';
 import { FtmsTrainer, HeartRateMonitor, PowerMeter, type DeviceKind, type TrainerDevice } from '../ble/devices';
 import { getSetting, setSetting } from '../db/settings';
 
-export type DeviceRole = 'trainer' | 'hr';
+/** `power`: pedales o potenciómetro aparte, además del rodillo. */
+export type DeviceRole = 'trainer' | 'power' | 'hr';
 
 export interface SavedDevice {
   id: string;
@@ -19,11 +20,17 @@ export interface SavedDevice {
 export const sensorHub = new SensorHub(3000);
 
 let trainer: TrainerDevice | null = null;
+let powerMeter: PowerMeter | null = null;
 let heartRate: HeartRateMonitor | null = null;
 
 /** Rodillo conectado (o null). Lo usa la sesión de rodaje. */
 export const getTrainer = (): TrainerDevice | null =>
   trainer && trainer.connection.status === 'connected' ? trainer : null;
+
+const clearPedals = () => {
+  sensorHub.clear('pedalPower');
+  sensorHub.clear('pedalCadence');
+};
 
 const KEY = 'savedDevices';
 
@@ -56,6 +63,9 @@ export class IncompatibleDeviceError extends Error {}
  */
 async function resolveKind(role: DeviceRole, p: Peripheral): Promise<DeviceKind> {
   const adv = kindFromAdvertising(p);
+  // Los rodillos también suelen dar Cycling Power: aquí no valen como pedales.
+  const isTrainer = `${deviceName(p)} es un rodillo: emparéjalo en «Rodillo».`;
+  if (role === 'power' && adv === 'ftms') throw new IncompatibleDeviceError(isTrainer);
   if (role === 'hr' && adv === 'hr') return 'hr';
   if (role === 'trainer' && (adv === 'ftms' || adv === 'power')) return adv;
   const services = await probeServices(p.id);
@@ -67,6 +77,11 @@ async function resolveKind(role: DeviceRole, p: Peripheral): Promise<DeviceKind>
   if (role === 'hr') {
     if (has(SERVICE.heartRate)) return 'hr';
     return reject(`${deviceName(p)} no tiene el servicio de pulso estándar.`);
+  }
+  if (role === 'power') {
+    if (has(SERVICE.fitnessMachine)) return reject(isTrainer);
+    if (has(SERVICE.cyclingPower)) return 'power';
+    return reject(`${deviceName(p)} no tiene el servicio de potencia estándar.`);
   }
   if (has(SERVICE.fitnessMachine)) return 'ftms';
   if (has(SERVICE.cyclingPower)) return 'power';
@@ -92,6 +107,14 @@ export const useDevices = create<DevicesState>((set, get) => {
       const t = trainer;
       t.connection.onStatus((s) => setStatus('trainer', s, t.connection.lastError));
       await t.connection.connect();
+    } else if (role === 'power') {
+      if (powerMeter?.id === d.id && powerMeter.connection.status !== 'disconnected') return;
+      await powerMeter?.connection.disconnect();
+      clearPedals();
+      powerMeter = new PowerMeter(d.id, d.name, sensorHub, { power: 'pedalPower', cadence: 'pedalCadence' });
+      const m = powerMeter;
+      m.connection.onStatus((s) => setStatus('power', s, m.connection.lastError));
+      await m.connection.connect();
     } else {
       if (heartRate?.id === d.id && heartRate.connection.status !== 'disconnected') return;
       await heartRate?.connection.disconnect();
@@ -104,13 +127,13 @@ export const useDevices = create<DevicesState>((set, get) => {
   }
 
   return {
-    saved: { trainer: null, hr: null },
-    status: { trainer: 'disconnected', hr: 'disconnected' },
-    error: { trainer: null, hr: null },
+    saved: { trainer: null, power: null, hr: null },
+    status: { trainer: 'disconnected', power: 'disconnected', hr: 'disconnected' },
+    error: { trainer: null, power: null, hr: null },
 
     async load(db) {
-      const saved = await getSetting<Record<DeviceRole, SavedDevice | null>>(db, KEY);
-      if (saved) set({ saved: { trainer: saved.trainer ?? null, hr: saved.hr ?? null } });
+      const saved = await getSetting<Partial<Record<DeviceRole, SavedDevice | null>>>(db, KEY);
+      if (saved) set({ saved: { trainer: saved.trainer ?? null, power: saved.power ?? null, hr: saved.hr ?? null } });
     },
 
     async connectSaved() {
@@ -129,6 +152,13 @@ export const useDevices = create<DevicesState>((set, get) => {
     },
 
     async pair(db, role, p) {
+      // El mismo aparato no puede ser a la vez el rodillo y los pedales.
+      const other = role === 'trainer' ? 'power' : role === 'power' ? 'trainer' : null;
+      if (other && get().saved[other]?.id === p.id) {
+        throw new IncompatibleDeviceError(
+          `${deviceName(p)} ya está emparejado como ${other === 'power' ? 'pedales' : 'rodillo'}. Olvídalo allí primero.`,
+        );
+      }
       const kind = await resolveKind(role, p);
       const d: SavedDevice = { id: p.id, name: deviceName(p), kind };
       const saved = { ...get().saved, [role]: d };
@@ -143,6 +173,10 @@ export const useDevices = create<DevicesState>((set, get) => {
         trainer = null;
         sensorHub.clear('power');
         sensorHub.clear('cadence');
+      } else if (role === 'power') {
+        await powerMeter?.connection.disconnect();
+        powerMeter = null;
+        clearPedals();
       } else {
         await heartRate?.connection.disconnect();
         heartRate = null;

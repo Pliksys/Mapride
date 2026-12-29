@@ -59,6 +59,7 @@ export const TrainerPanel = memo(function TrainerPanel({ status, difficultyPct, 
           <Step label="+5" onPress={() => onAdjustErg(5)} />
           <Text style={styles.target}>{status.ergTargetW}</Text>
           <Text style={styles.unit}>W objetivo</Text>
+          {status.ergCommandW != null ? <Text style={styles.small}>rodillo a {status.ergCommandW} W</Text> : null}
           <Step label="−5" onPress={() => onAdjustErg(-5)} />
           {!compact && <Step label="−25" onPress={() => onAdjustErg(-25)} />}
         </>

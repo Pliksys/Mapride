@@ -143,6 +143,12 @@ export default function SettingsScreen() {
                 trackColor={{ true: colors.accent }}
               />
             </View>
+            <Toggle
+              label="Corregir el ERG con los pedales"
+              hint="Con un potenciómetro emparejado, MapRide pide al rodillo más o menos vatios hasta que los pedales den el objetivo."
+              value={settings.ergPowerMatch}
+              onChange={(v) => set({ ergPowerMatch: v })}
+            />
           </Section>
           <Section title="Sesión">
             <View style={styles.row}>
