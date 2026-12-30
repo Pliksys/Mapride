@@ -10,7 +10,7 @@ import {
 } from '@mapride/core';
 import { ZONE_COLORS } from '../../components/WorkoutChart';
 import { colors } from '../../theme';
-import type { TrainerControlMode, TrainerStatus } from './useRideSession';
+import type { TrainerStatus } from './useRideSession';
 
 /**
  * Panel de los entrenos estructurados (estilo ligero, sin tarjetas): bloques
@@ -187,21 +187,20 @@ export const WorkoutPower = memo(function WorkoutPower({
   );
 });
 
-/** Intensidad (−/+), modo del rodillo y saltar bloque (abajo a la derecha). */
+/** Intensidad (−/+), modo del rodillo (informativo) y saltar bloque (abajo a la derecha). */
 export const WorkoutControls = memo(function WorkoutControls({
   state,
   trainer,
   onIntensity,
   onSkip,
-  onMode,
 }: {
   state: WorkoutState;
   trainer: TrainerStatus;
   onIntensity(delta: number): void;
   onSkip(): void;
-  onMode(mode: TrainerControlMode): void;
 }) {
-  const erg = trainer.mode === 'erg';
+  // En los entrenos el modo lo pone el bloque: ERG con objetivo, pendiente si es libre.
+  const erg = state.targetW != null && trainer.canErg;
   const real = trainer.source === 'trainer';
   return (
     <View style={{ alignItems: 'flex-end', gap: 8 }}>
@@ -215,15 +214,9 @@ export const WorkoutControls = memo(function WorkoutControls({
       ) : null}
       <View style={styles.pill}>
         {real ? (
-          <Pressable
-            onPress={() => onMode(erg ? 'simulation' : 'erg')}
-            disabled={erg ? !trainer.canSimulate : !trainer.canErg}
-            hitSlop={8}
-          >
-            <Text style={[styles.mode, { color: erg ? colors.accent : colors.textDim }]}>
-              {erg ? 'ERG' : 'Pend.'}
-            </Text>
-          </Pressable>
+          <Text style={[styles.mode, { color: erg ? colors.accent : colors.textDim }]}>
+            {erg ? 'ERG' : 'Pend.'}
+          </Text>
         ) : (
           <Text style={[styles.mode, { color: colors.textDim }]}>
             {trainer.source === 'simulator' ? 'SIM' : '…'}

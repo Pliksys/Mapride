@@ -24,6 +24,13 @@ Run workflow**. Cada PR añade sus cambios en "Sin publicar".
 
 ## [Sin publicar]
 
+## 0.13.3 — 2026-12-30
+
+- **Cadencia sin decimales:** con los pedales salía como «89.43231441048034 rpm» y tapaba el
+  pulso y la velocidad en los entrenos.
+- **Modo del rodillo en los entrenos:** ponía «Pend.» aunque el bloque fuera en ERG. Ahora pone
+  el modo real; ya no es un botón, porque pulsarlo no hacía nada.
+
 ## 0.13.2 — 2026-12-29
 
 - **Potencia de los pedales:** en Dispositivos se puede emparejar un potenciómetro además del

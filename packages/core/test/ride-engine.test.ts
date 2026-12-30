@@ -36,6 +36,14 @@ function run(engine: RideEngine, seconds: number, r: SensorReadings, dt = 0.1) {
 }
 
 describe('RideEngine', () => {
+  it('la cadencia sale en rpm enteras (los pedales la dan con decimales)', () => {
+    const e = new RideEngine({ route: flat(5000), physics: DEFAULT_PHYSICS });
+    e.start();
+    expect(run(e, 5, readings(150, { cadenceRpm: 89.43231441048034 })).cadenceRpm).toBe(89);
+    expect(e.getSamples().every((s) => s.cadenceRpm === 89)).toBe(true);
+    expect(e.tick(0.1, readings(150, { cadenceRpm: null })).cadenceRpm).toBeNull();
+  });
+
   it('no avanza hasta empezar ni durante la pausa', () => {
     const e = new RideEngine({ route: flat(5000), physics: DEFAULT_PHYSICS });
     run(e, 5, readings(200));
