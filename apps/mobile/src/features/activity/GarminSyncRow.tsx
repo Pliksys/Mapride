@@ -5,6 +5,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../../components/Button';
 import { getBackendToken } from '../../services/backend';
 import { getGarminSync, uploadActivityToGarmin, useGarminUploads, type GarminSync } from '../../services/garmin-sync';
+import { useAccount } from '../../state/account';
 import { useSettings } from '../../state/settings';
 import { colors } from '../../theme';
 
@@ -13,7 +14,8 @@ const dateFmt = new Intl.DateTimeFormat('es-ES', { dateStyle: 'short', timeStyle
 /**
  * Estado de la actividad en Garmin Connect y botón para subirla. Con `auto`
  * (recién guardada) la sube sola si está activada la subida automática; si falla,
- * se reintenta en segundo plano (ver `retryGarminUploads`).
+ * se reintenta en segundo plano (ver `retryGarminUploads`). Después la copia al
+ * servidor de MapRide, también si la subida a Garmin falla o está desactivada.
  */
 export function GarminSyncRow({ activityId, auto }: { activityId: string; auto?: boolean }) {
   const db = useSQLiteContext();
@@ -33,6 +35,9 @@ export function GarminSyncRow({ activityId, auto }: { activityId: string; auto?:
     } finally {
       setSync(await getGarminSync(db, activityId));
       setBusy(false);
+      // Copia al servidor sin esperar a la próxima sincronización periódica. Va
+      // después de Garmin para subir la actividad una sola vez, ya con su estado.
+      void useAccount.getState().sync(db);
     }
   }, [db, backendUrl, activityId, ftpW]);
 
@@ -42,9 +47,10 @@ export function GarminSyncRow({ activityId, auto }: { activityId: string; auto?:
       setSync(s);
       const ok = !!backendUrl && !!token;
       setConfigured(ok);
-      if (auto && ok && garminAutoUpload && !s.status && !autoDone.current) {
+      if (auto && ok && !autoDone.current) {
         autoDone.current = true;
-        void upload();
+        if (garminAutoUpload && !s.status) void upload();
+        else void useAccount.getState().sync(db);
       }
     })();
   }, [db, activityId, backendUrl, auto, garminAutoUpload, upload, version]);
