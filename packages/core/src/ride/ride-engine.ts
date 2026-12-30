@@ -280,7 +280,10 @@ export class RideEngine {
    * `nowMs` es la hora real (para las marcas de tiempo del .fit).
    */
   tick(dtS: number, readings: SensorReadings, nowMs: number = Date.now()): RideSnapshot {
-    this.lastReadings = readings;
+    // Los pedales calculan la cadencia con decimales y FTMS la da de 0,5 en 0,5:
+    // en pantalla y en las muestras va en rpm enteras.
+    const cad = readings.cadenceRpm;
+    this.lastReadings = { ...readings, cadenceRpm: cad == null ? null : Math.round(cad) };
     if (this.status !== 'riding' || dtS <= 0) return this.snapshot();
 
     const power = readings.powerW ?? 0;

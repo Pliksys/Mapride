@@ -599,7 +599,6 @@ export function RideView({ route, useSimulator, workout = null, mapless = false,
               trainer={session.trainer}
               onIntensity={session.adjustWorkoutIntensity}
               onSkip={session.skipWorkoutStep}
-              onMode={session.setTrainerMode}
             />
           </View>
           {s.status === 'riding' && (
