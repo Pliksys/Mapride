@@ -24,6 +24,11 @@ Run workflow**. Cada PR añade sus cambios en "Sin publicar".
 
 ## [Sin publicar]
 
+## 0.13.4 — 2026-12-30
+
+- **Copia de la sesión al guardar:** la actividad se copia al servidor de MapRide justo después
+  de subirla a Garmin (o de intentarlo). Antes esperaba hasta 2 minutos, o a volver a abrir la app.
+
 ## 0.13.3 — 2026-12-30
 
 - **Cadencia sin decimales:** con los pedales salía como «89.43231441048034 rpm» y tapaba el
